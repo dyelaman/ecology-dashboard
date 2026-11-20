@@ -4,3 +4,4 @@ node_modules/
 public/index.html.backup
 .gstack/
 dist/
+__pycache__/

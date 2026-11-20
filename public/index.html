@@ -32,6 +32,18 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;backgrou
 .lang-btn.act{background:var(--green);color:#fff}
 .badge{font-size:10px;padding:3px 8px;border-radius:20px;background:#dcfce7;color:#15803d;font-weight:600;border:1px solid #86efac}
 .hdr-date{font-size:11px;color:var(--text3)}
+.hdr-date.is-fresh{color:#15803d;font-weight:600;cursor:pointer;white-space:nowrap}
+.hdr-date.is-fresh::before{content:'';display:inline-block;width:7px;height:7px;border-radius:50%;background:#16a34a;margin-right:5px;vertical-align:1px}
+.fresh-pop{position:absolute;right:20px;top:54px;z-index:600;width:430px;max-width:calc(100vw - 24px);background:var(--surface);border:0.5px solid var(--border2);border-radius:var(--radius-lg);box-shadow:0 8px 30px rgba(0,0,0,.14);padding:12px 14px}
+.fresh-pop h4{font-size:11px;font-weight:700;color:var(--text3);text-transform:uppercase;letter-spacing:.4px;margin-bottom:8px}
+.fresh-row{display:grid;grid-template-columns:10px 1fr auto;gap:8px;align-items:baseline;padding:5px 0;border-top:0.5px solid var(--border);font-size:11px}
+.fresh-row i{width:7px;height:7px;border-radius:50%;background:#9ca3af;display:inline-block}
+.fresh-row.ok i{background:#16a34a}
+.fresh-row b{font-weight:600}.fresh-row span{color:var(--text2);font-variant-numeric:tabular-nums;white-space:nowrap}
+.fresh-row small{display:block;color:var(--text3);font-size:10px}
+.wr-tbl{width:100%;border-collapse:collapse;font-size:11px}.wr-tbl th{text-align:left;font-size:10px;color:var(--text3);font-weight:600;padding:6px 8px;border-bottom:1px solid var(--border2)}
+.wr-tbl td{padding:5px 8px;border-bottom:0.5px solid var(--border)}.wr-tbl .n{text-align:right;font-variant-numeric:tabular-nums}
+.wr-list .nbd-list-row{cursor:default}
 .tl{display:flex;align-items:center;gap:14px;padding:14px 18px;border-radius:var(--radius-lg);margin-bottom:14px;border-left:4px solid}
 .tl-g{background:#f0fdf4;border-color:#16a34a}.tl-y{background:#fffbeb;border-color:#d97706}.tl-r{background:#fef2f2;border-color:#dc2626}
 .tl-dot{width:16px;height:16px;border-radius:50%;flex-shrink:0}
@@ -661,6 +673,8 @@ tr:hover td{background:var(--surface2)}
 input[type=file]{display:none}
 @media(max-width:900px){.map-layout{grid-template-columns:1fr;height:auto}.map-right{max-height:500px}}
 /* ── AI ASSISTANT ── */
+/* ai_assistant:false в конфиге региона — сайт без чат-бота (класс ставит _applyConfig) */
+.no-ai #aiBtn,.no-ai #aiWin{display:none!important}
 #aiBtn{position:fixed;bottom:24px;right:24px;z-index:9000;width:52px;height:52px;border-radius:50%;background:var(--green);border:none;cursor:pointer;box-shadow:0 4px 20px rgba(22,163,74,0.45);display:flex;align-items:center;justify-content:center;font-size:22px;transition:transform .2s,box-shadow .2s;color:#fff}
 #aiBtn:hover{transform:scale(1.08);box-shadow:0 6px 24px rgba(22,163,74,0.55)}
 #aiWin{position:fixed;bottom:84px;right:24px;z-index:8999;width:390px;height:540px;background:var(--surface);border-radius:16px;box-shadow:0 8px 40px rgba(0,0,0,0.18);border:0.5px solid var(--border);display:flex;flex-direction:column;overflow:hidden;transform:scale(0.95) translateY(12px);opacity:0;pointer-events:none;transition:transform .22s cubic-bezier(.34,1.56,.64,1),opacity .18s}
@@ -707,7 +721,8 @@ input[type=file]{display:none}
       <button class="lang-btn" data-lang="kz" onclick="setLang('kz')">ҚАЗ</button>
     </div>
     <span class="badge" data-i18n="badge">Прототип</span>
-    <span class="hdr-date" id="hdDate"></span>
+    <span class="hdr-date" id="hdDate" onclick="_toggleFresh(event)" title="Актуальность источников данных"></span>
+    <div id="hdFreshPop" class="fresh-pop" style="display:none"></div>
   </div>
 </div>
 <div class="alert-bar" id="alertBar">
@@ -869,7 +884,7 @@ input[type=file]{display:none}
 
   <!-- KPIs -->
   <div class="kpi-grid" style="margin-bottom:14px">
-    <div class="kpi"><div class="kpi-lbl" data-i18n="kpi_eco">Всего обращений</div><div class="kpi-val" id="kpiEco">352 641</div><div class="kpi-d nu" id="kpiEcoSub">с 01.07.2021</div></div>
+    <div class="kpi"><div class="kpi-lbl" data-i18n="kpi_eco">Всего обращений</div><div class="kpi-val" id="kpiEco">397 635</div><div class="kpi-d nu" id="kpiEcoSub">с 01.07.2021</div></div>
     <div class="kpi" style="cursor:pointer" onclick="switchTab('taza',document.querySelector('[onclick*=\'taza\']'))"><div class="kpi-lbl" data-i18n="kpi_taza">Таза Казахстан</div><div class="kpi-val" id="kpiTaza">42 644</div><div class="kpi-d nu" id="kpiTazaSub">заявок · июн 2024–апр 2026</div></div>
     <div class="kpi" id="kpiIkomCard"><div class="kpi-lbl" data-i18n="kpi_ikom">iKomek звонков</div><div class="kpi-val" id="kpiIkom">16 103</div><div class="kpi-d nu" id="kpiIkomSub">с 01.04.2019</div></div>
     <div class="kpi"><div class="kpi-lbl">Перенаправленные обращения</div><div class="kpi-val" id="kpiFwdTotal" style="color:#7c3aed">—</div><div class="kpi-d nu" id="kpiFwdSub">—</div></div>
@@ -992,7 +1007,7 @@ input[type=file]{display:none}
       <div>
         <div class="card-title" style="margin:0" data-i18n="appeals.block.preview">Общая информация по обращениям</div>
         <div style="display:flex;align-items:center;gap:6px;margin-top:3px;flex-wrap:wrap">
-          <span style="font-size:10px;color:var(--text3);font-style:italic">Репрезентативная выборка: 1 944 из 352 641 обращений</span>
+          <span style="font-size:10px;color:var(--text3);font-style:italic">Репрезентативная выборка: 1 944 из 397 635 обращений</span>
           <span id="prvChunkBadge" style="display:none;font-size:10px;font-weight:600;padding:2px 8px;border-radius:10px;background:rgba(8,145,178,0.12);color:#0891B2;border:1px solid rgba(8,145,178,0.3)"></span>
         </div>
       </div>
@@ -1346,6 +1361,50 @@ input[type=file]{display:none}
   </div>
 
 
+  <!-- ── ОТХОДЫ: НБД СОС (образование и переработка) + Жасыл Даму (вывоз) — добавлено 20.11.2026.
+       Данные: data/waste_regions.json (scripts/process_waste.py). Нет файла — блок не показывается. ── -->
+  <div id="wrWrap" style="display:none">
+  <div class="block-title" style="margin-top:20px">Отходы <span style="font-size:10px;color:var(--text3);font-weight:400;text-transform:none;letter-spacing:0">· источники: <b>НБД СОС</b> — отчётность предприятий, <b>Жасыл Даму</b> — вывоз по маршрутным листам</span></div>
+  <div class="card" id="wrCard" style="padding:14px;margin-bottom:14px">
+    <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:12px">
+      <div class="card-title" style="margin:0">♻️ Образование и переработка отходов — НБД СОС <span style="font-size:10px;color:var(--text3);font-weight:400" id="wrPeriod"></span></div>
+      <div style="display:flex;gap:5px;flex-wrap:wrap" id="wrYears"></div>
+    </div>
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin-bottom:14px">
+      <div class="kpi"><div class="kpi-lbl">Образовано отходов</div><div class="kpi-val" id="wrKpiGen">—</div><div class="kpi-d nu">тонн · отчётность предприятий</div></div>
+      <div class="kpi"><div class="kpi-lbl">Утилизировано</div><div class="kpi-val" id="wrKpiRec">—</div><div class="kpi-d nu">тонн</div></div>
+      <div class="kpi"><div class="kpi-lbl">Переработано</div><div class="kpi-val" id="wrKpiRcy">—</div><div class="kpi-d nu">тонн</div></div>
+      <div class="kpi"><div class="kpi-lbl">Доля утилизации и переработки</div><div class="kpi-val" id="wrKpiRate" style="color:#16a34a">—</div><div class="kpi-d nu" id="wrKpiRateSub">—</div></div>
+      <div class="kpi"><div class="kpi-lbl">Предприятий в отчётности</div><div class="kpi-val" id="wrKpiOrgs">—</div><div class="kpi-d nu">шт.</div></div>
+    </div>
+    <div class="g2" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(340px,1fr));gap:14px;margin-bottom:14px">
+      <div><div class="card-title">Образование отходов по регионам <span style="font-size:9px;color:var(--text3);font-weight:400">т</span></div><div id="wrRegList" class="region-list-scroll wr-list" style="max-height:300px"></div></div>
+      <div><div class="card-title">Доля утилизации и переработки по регионам <span style="font-size:9px;color:var(--text3);font-weight:400">%</span></div><div id="wrRateList" class="region-list-scroll wr-list" style="max-height:300px"></div></div>
+    </div>
+    <div class="g2" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(340px,1fr));gap:14px">
+      <div><div class="card-title">Образование и переработка по годам <span style="font-size:9px;color:var(--text3);font-weight:400">т</span></div><div class="rc-host" style="height:240px"><canvas id="wrYearChart"></canvas></div></div>
+      <div><div class="card-title">Предприятия по объёму утилизации и переработки <span style="font-size:9px;color:var(--text3);font-weight:400">т</span></div><div id="wrOrgList" class="region-list-scroll wr-list" style="max-height:240px"></div></div>
+    </div>
+    <div class="coverage-note coverage-info" style="display:block;margin:12px 0 0" id="wrNote"></div>
+  </div>
+  <div class="card" id="zdCard" style="padding:14px;margin-bottom:14px">
+    <div class="card-title">🚛 Вывоз отходов по маршрутным листам — Жасыл Даму <span style="font-size:10px;color:var(--text3);font-weight:400" id="zdPeriod"></span></div>
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin-bottom:14px">
+      <div class="kpi"><div class="kpi-lbl">Вывезено отходов</div><div class="kpi-val" id="zdKpiW">—</div><div class="kpi-d nu">тонн</div></div>
+      <div class="kpi"><div class="kpi-lbl">Маршрутных листов</div><div class="kpi-val" id="zdKpiSheets">—</div><div class="kpi-d nu">шт.</div></div>
+      <div class="kpi"><div class="kpi-lbl">Запланировано точек вывоза</div><div class="kpi-val" id="zdKpiPlan">—</div><div class="kpi-d nu">шт.</div></div>
+      <div class="kpi"><div class="kpi-lbl">Выполнено</div><div class="kpi-val" id="zdKpiFact">—</div><div class="kpi-d nu" id="zdKpiPct">—</div></div>
+      <div class="kpi"><div class="kpi-lbl">Сдач отходов</div><div class="kpi-val" id="zdKpiDel">—</div><div class="kpi-d nu">шт.</div></div>
+    </div>
+    <div class="g2" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(340px,1fr));gap:14px;margin-bottom:14px">
+      <div><div class="card-title">Вес вывезенных отходов по регионам <span style="font-size:9px;color:var(--text3);font-weight:400">т</span></div><div id="zdWList" class="region-list-scroll wr-list" style="max-height:300px"></div></div>
+      <div><div class="card-title">Выполнение плана вывоза по регионам <span style="font-size:9px;color:var(--text3);font-weight:400">%</span></div><div id="zdPList" class="region-list-scroll wr-list" style="max-height:300px"></div></div>
+    </div>
+    <div style="overflow-x:auto"><table class="wr-tbl"><thead><tr><th>Регион</th><th class="n">Маршрутных листов</th><th class="n">Запланировано</th><th class="n">Выполнено</th><th class="n">Доля выполнения</th><th class="n">Сдач отходов</th><th class="n">Вес, т</th></tr></thead><tbody id="zdTbl"></tbody></table></div>
+    <div class="coverage-note coverage-info" style="display:block;margin:12px 0 0" id="zdNote"></div>
+  </div>
+  </div>
+
 </div>
 
 <!-- panel-waste: элементы перенесены в subpanel-land внутри panel-emissions -->
@@ -1517,7 +1576,7 @@ input[type=file]{display:none}
     </select>
   </div>
   <div class="kpi-grid">
-    <div class="kpi"><div class="kpi-lbl">Всего обращений</div><div class="kpi-val" id="appKpiTotal">352 641</div><div class="kpi-d nu" id="appKpiTotalSub">с 01.07.2021</div></div>
+    <div class="kpi"><div class="kpi-lbl">Всего обращений</div><div class="kpi-val" id="appKpiTotal">397 635</div><div class="kpi-d nu" id="appKpiTotalSub">с 01.07.2021</div></div>
     <div class="kpi"><div class="kpi-lbl" data-i18n="taza.kpi.done">Исполнено</div><div class="kpi-val" id="appKpiDone" style="color:#16A34A">98%</div></div>
     <div class="kpi"><div class="kpi-lbl">В работе</div><div class="kpi-val" id="appKpiWork">5 457</div></div>
     <div class="kpi"><div class="kpi-lbl">Просрочено</div><div class="kpi-val" id="appKpiLate" style="color:#DC2626">885</div></div>
@@ -2048,6 +2107,28 @@ input[type=file]{display:none}
 
 <script>
 document.getElementById('hdDate').textContent = new Date().toLocaleDateString('ru-RU',{day:'2-digit',month:'2-digit',year:'numeric'});
+// Актуальность данных: дата последней сборки и последняя дата по каждому источнику (data/freshness.json,
+// собирает scripts/make_freshness.py). Нет файла (региональные сборки) — остаётся сегодняшняя дата, как раньше.
+let _FRESH = null;
+const _ruDate = s => !s ? '—' : s.length===10 ? `${s.slice(8,10)}.${s.slice(5,7)}.${s.slice(0,4)}` : `${s.slice(5,7)}.${s.slice(0,4)}`;
+fetch('./data/freshness.json').then(r => r.ok ? r.json() : null).then(f => {
+  if(!f || !f.sources) return;
+  _FRESH = f;
+  const el = document.getElementById('hdDate');
+  el.textContent = 'Данные обновлены ' + _ruDate(f.updated);
+  el.classList.add('is-fresh');
+  const pop = document.getElementById('hdFreshPop');
+  pop.innerHTML = '<h4>Актуальность источников</h4>' + f.sources.map(s =>
+    `<div class="fresh-row${s.fresh?' ok':''}"><i></i><div><b>${s.name}</b><small>${Number(s.n).toLocaleString('ru-RU')} ${s.unit}${s.note?' · '+s.note:''}</small></div><span>${s.kind==='загрузка'?'загружено ':'по '}${_ruDate(s.to)}</span></div>`).join('')
+    + '<div style="font-size:10px;color:var(--text3);margin-top:8px;line-height:1.4">Зелёная отметка — источник обновлён за последние две недели. Серая — владелец данных новую выгрузку ещё не передал.</div>';
+}).catch(()=>{});
+function _toggleFresh(e){
+  if(!_FRESH) return;
+  e.stopPropagation();
+  const pop = document.getElementById('hdFreshPop');
+  pop.style.display = pop.style.display==='none' ? 'block' : 'none';
+}
+document.addEventListener('click', e => { const pop = document.getElementById('hdFreshPop'); if(pop && pop.style.display!=='none' && !pop.contains(e.target)) pop.style.display='none'; });
 
 // Chart.js плагины (datalabels + zoom) — регистрируем глобально, по умолчанию выключены
 if (typeof ChartDataLabels !== 'undefined') {
@@ -2672,7 +2753,7 @@ function switchTab(id, el) {
   if(id==='news' && !newsInit) initNews();
   if(id==='waste' && !_wasteInited) { _wasteInited=true; initWasteTab(); }
   if(id==='map' && !mapInit) initLeafletMap();
-  if(id==='emissions') { setTimeout(initNbdMap, 100); if(window._NBD_2025) renderNbd2025(); }
+  if(id==='emissions') { setTimeout(initNbdMap, 100); if(window._NBD_2025) renderNbd2025(); _wrInit(); }
   if(id==='correlation') { setTimeout(()=>{ if(typeof initCorrelation==='function') initCorrelation(); }, 80); }
   if(id==='hearings') { setTimeout(()=>{ if(typeof _socInit==='function') _socInit(); }, 80); }
   if(id==='kgs') {
@@ -2884,7 +2965,7 @@ function renderApplicantDemo(){
   if(_appDemoCharts._rendered) return;
   _appDemoCharts._rendered=true;
 
-  const TOTAL=352641;
+  const TOTAL=397635;
   const donut=(id,legId,segments,cutout='62%')=>{
     const ctx=document.getElementById(id); if(!ctx) return;
     const colors=['#0891B2','#16a34a','#d97706','#7c3aed','#dc2626','#6b7280','#f97316','#0d9488'];
@@ -3474,6 +3555,9 @@ function _applyConfig(){
       const el = document.getElementById(id); if(!el) return;
       const kpi = el.closest('.kpi'); if(kpi) kpi.style.display = 'none';
     });
+    // Чат-бот выключен в конфиге региона (в его Vercel-проекте нет ANTHROPIC_API_KEY).
+    // Класс на <html>, а не на #aiBtn: конфиг может прийти раньше, чем разобран конец body.
+    if(_CFG.ai_assistant === false) document.documentElement.classList.add('no-ai');
   }
   // Районный разрез: наполняется в region+raion. Национальный — всегда else.
   if(_CFG.geo_level === 'raion'){
@@ -9430,6 +9514,91 @@ function _nbdResetFilters(keepEnv){
   if(!keepEnv) nbdFilters.env = 'air';
 }
 
+// ── Отходы: НБД СОС (образование и переработка) + Жасыл Даму (вывоз по маршрутным листам) ──────────────
+// Источник: data/waste_regions.json (scripts/process_waste.py). Загружается при первом открытии вкладки НБД СОС.
+let _WR = null, _wrYear = 'all', _wrChart = null, _wrLoading = false;
+const _wrNum = (v, d) => v==null ? '—' : Number(v).toLocaleString('ru-RU', {maximumFractionDigits: d||0, minimumFractionDigits: d||0});
+function _wrInit(){
+  if(_WR){ _wrRender(); return; }
+  if(_wrLoading) return;
+  _wrLoading = true;
+  fetch('./data/waste_regions.json').then(r => r.ok ? r.json() : null).then(d => {
+    if(!d || !d.nbd) return;
+    _WR = d;
+    document.getElementById('wrWrap').style.display = '';
+    _wrRender(); _zdRender();
+  }).catch(()=>{}).finally(()=>{ _wrLoading = false; });
+}
+function _wrSetYear(y){ _wrYear = y; _wrRender(); }
+function _wrList(elId, rows, key, col, fmt, unit, hint){
+  const el = document.getElementById(elId); if(!el) return;
+  const data = rows.filter(r => typeof r[key]==='number' && r.name!=='Не указан').sort((a,b)=>b[key]-a[key]);
+  if(!data.length){ el.innerHTML = '<div style="color:var(--text3);font-size:11px;padding:10px">Нет данных</div>'; return; }
+  const max = Math.max(...data.map(r=>r[key])) || 1;
+  el.innerHTML = data.map(r => {
+    const nm = _esc(r.name||'—'), w = Math.max(1, Math.min(100, r[key]/max*100));
+    return `<div class="nbd-list-row"${hint?` title="${_esc(hint(r)).replace(/"/g,'&quot;')}"`:''}>
+      <span class="nbd-list-name" title="${nm.replace(/"/g,'&quot;')}">${nm}</span>
+      <div class="nbd-list-bar-wrap"><div class="nbd-list-bar" style="width:${w}%;background:${col}"></div></div>
+      <span class="nbd-list-value">${fmt(r[key])} <span style="color:#9ca3af;font-weight:400;font-size:10px">${unit}</span></span>
+    </div>`;
+  }).join('');
+}
+function _wrRender(){
+  if(!_WR) return;
+  const N = _WR.nbd, Y = N.by_year[_wrYear] || N.by_year.all;
+  const yrs = ['all', ...N.years.map(String)];
+  document.getElementById('wrYears').innerHTML = yrs.map(y =>
+    `<button class="nbd2025-tab${y===_wrYear?' active':''}" onclick="_wrSetYear('${y}')">${y==='all'?'Все годы':y}</button>`).join('');
+  document.getElementById('wrPeriod').textContent = `· ${_wrYear==='all' ? N.years[0]+'–'+N.years[N.years.length-1]+' годы' : _wrYear+' год'} · загружено ${_ruDate(N.loaded)}`;
+  document.getElementById('wrKpiGen').textContent = _wrNum(Y.generated);
+  document.getElementById('wrKpiRec').textContent = _wrNum(Y.recovered);
+  document.getElementById('wrKpiRcy').textContent = _wrNum(Y.recycled);
+  document.getElementById('wrKpiRate').textContent = _wrNum(Y.rate, 1) + ' %';
+  document.getElementById('wrKpiRateSub').textContent = _wrNum(Y.rr) + ' т из образованных';
+  document.getElementById('wrKpiOrgs').textContent = _wrNum(Y.orgs);
+  _wrList('wrRegList', Y.regions, 'generated', '#d97706', v=>_wrNum(v), 'т', r=>`${r.name}: образовано ${_wrNum(r.generated)} т, утилизировано и переработано ${_wrNum(r.rr)} т`);
+  _wrList('wrRateList', Y.regions.filter(r=>r.generated>0), 'rate', '#16a34a', v=>_wrNum(v,1), '%', r=>`${r.name}: ${_wrNum(r.rr)} т из ${_wrNum(r.generated)} т`);
+  _wrList('wrOrgList', Y.top_orgs.map(o=>({name:o.name.replace(/Товарищество с ограниченной ответственностью|жауапкершілігі шектеулі серіктестігі/i,'ТОО').replace(/Акционерное общество/i,'АО').replace(/Государственное коммунальное предприятие/i,'ГКП').replace(/\s+/g,' ').trim(), rr:o.rr, generated:o.generated, region:o.region})),
+    'rr', '#16a34a', v=>_wrNum(v), 'т', o=>`${o.name} · ${o.region}: образовано ${_wrNum(o.generated)} т, утилизировано и переработано ${_wrNum(o.rr)} т`);
+  const over = Y.regions.filter(r=>r.rate>100).length;
+  document.getElementById('wrNote').innerHTML = 'Единица — тонны (в выгрузке источника единица не подписана). Доля считается из сумм: «утилизировано + переработано» к «образовано».'
+    + (over ? ` Регионов с долей выше 100 %: ${over} — там переработано больше, чем образовано за период (отходы прошлых лет или принятые со стороны).` : '')
+    + ' Итог страны взят из витрины по регионам; в витринах по районам и предприятиям объём «образовано» меньше — вопрос о расхождении задан владельцу данных.';
+  const cv = document.getElementById('wrYearChart');
+  if(cv && typeof Chart!=='undefined'){
+    if(_wrChart) _wrChart.destroy();
+    _wrChart = new Chart(cv, {type:'bar',
+      data:{labels:N.yearly.map(y=>y.year), datasets:[
+        {label:'Образовано, т', data:N.yearly.map(y=>y.generated), backgroundColor:N.yearly.map(y=>String(y.year)===_wrYear||_wrYear==='all'?'#d97706':'#f3d6ad'), borderRadius:4},
+        {label:'Утилизировано и переработано, т', data:N.yearly.map(y=>y.rr), backgroundColor:N.yearly.map(y=>String(y.year)===_wrYear||_wrYear==='all'?'#16a34a':'#bfe5cc'), borderRadius:4}]},
+      options:{responsive:true, maintainAspectRatio:false,
+        onClick:(e,els)=>{ if(els.length){ const y=String(N.yearly[els[0].index].year); _wrSetYear(_wrYear===y?'all':y); } },
+        plugins:{legend:{position:'bottom',labels:{boxWidth:10,font:{size:10}}}, datalabels:{display:false},
+          tooltip:{callbacks:{label:c=>`${c.dataset.label}: ${_wrNum(c.parsed.y)}`, afterBody:it=>`Доля: ${_wrNum(N.yearly[it[0].dataIndex].rate,1)} %`}}},
+        scales:{y:{ticks:{font:{size:10}, callback:v=>v>=1e6?(v/1e6).toLocaleString('ru-RU')+' млн':v>=1e3?(v/1e3).toLocaleString('ru-RU')+' тыс.':v}}, x:{ticks:{font:{size:10}}, grid:{display:false}}}}});
+  }
+}
+function _zdRender(){
+  if(!_WR || !_WR.zhasyl) return;
+  const Z = _WR.zhasyl, T = Z.total;
+  document.getElementById('zdPeriod').textContent = `· регионов в витрине: ${T.regions} из 20 · загружено ${_ruDate(Z.loaded)}`;
+  document.getElementById('zdKpiW').textContent = _wrNum(T.weight_t);
+  document.getElementById('zdKpiSheets').textContent = _wrNum(T.sheets);
+  document.getElementById('zdKpiPlan').textContent = _wrNum(T.plan);
+  document.getElementById('zdKpiFact').textContent = _wrNum(T.fact);
+  document.getElementById('zdKpiPct').textContent = _wrNum(T.pct,1) + ' % от плана';
+  document.getElementById('zdKpiDel').textContent = _wrNum(T.delivered);
+  _wrList('zdWList', Z.regions, 'weight_t', '#d97706', v=>_wrNum(v), 'т', r=>`${r.name}: ${_wrNum(r.delivered)} сдач`);
+  _wrList('zdPList', Z.regions, 'pct', '#16a34a', v=>_wrNum(v,1), '%', r=>`${r.name}: выполнено ${_wrNum(r.fact)} из ${_wrNum(r.plan)}`);
+  document.getElementById('zdTbl').innerHTML = Z.regions.map(r => `<tr><td>${_esc(r.name)}</td><td class="n">${_wrNum(r.sheets)}</td><td class="n">${_wrNum(r.plan)}</td><td class="n">${_wrNum(r.fact)}</td>`
+    + `<td class="n"${r.pct<80?' style="color:#dc2626;font-weight:600"':''}>${_wrNum(r.pct,1)} %</td><td class="n">${_wrNum(r.delivered)}</td>`
+    + `<td class="n">${r.weight_t ? _wrNum(r.weight_t) : (r.fact ? '<span style="color:var(--text3)">вес не указан</span>' : '—')}</td></tr>`).join('');
+  const noW = Z.regions.filter(r=>r.fact && !r.weight_t).length, low = Z.regions.filter(r=>r.pct<80).length;
+  document.getElementById('zdNote').innerHTML = 'В витрине нет периода — за какое время эти показатели, источник не указывает. Смысл колонок взят из их названий: запланировано и выполнено — точки вывоза по маршрутным листам, сдач — число сдач отходов с весом.'
+    + (noW ? ` Регионов, где вывоз выполнен, а вес не указан: ${noW}.` : '') + (low ? ` Регионов с выполнением ниже 80 %: ${low}.` : '');
+}
+
 function setNbd2025Tab(t){
   _nbd2025Tab = t;
   nbdFilters.env = t;
@@ -12111,8 +12280,11 @@ async function sendAIMsg(){
 - Незаконные рубки: 316 случаев (257.6 га) из 24 685 зафиксированных рубок.
 
 Обращения граждан:
-- eObr (e.gov.kz) — основной канал: 352 641 обращение с 2021. 98% исполнено.
-- iKomek (109) — городской контакт-центр: 16 103 обращения.
+- eObr (e.gov.kz) — основной канал: 397 635 обращений с 23.07.2021 по 17.11.2026. 98% исполнено.
+- iKomek (109) — контакт-центр: 104 333 звонка по экологии и благоустройству (по 19.11.2026).
+- Таза Қазақстан — 63 690 заявок по благоустройству (по 19.11.2026), выполнено 92,8%.
+- Отходы (НБД СОС, отчётность предприятий 2021–2025): образовано 9,7 млн т, утилизировано и переработано 10,7%.
+- Жасыл Даму — вывоз отходов по маршрутным листам: 125 073 т, выполнение плана вывоза 87,2% (15 регионов, период в данных не указан).
 - Просрочка = нарушение 30-дневного срока ответа по закону РК.
 
 ФОРМАТ: Структурируй ответ — сначала суть, потом цифры, потом рекомендация. Длина 100–350 слов. Используй **жирный** для ключевых цифр.
@@ -12126,6 +12298,9 @@ ${buildAICtx()}`;
       headers:{'Content-Type':'application/json'},
       body:JSON.stringify({model:'claude-haiku-4-5-20251001',max_tokens:1024,system:sys,messages:_aiHistory.slice(-10)})
     });
+    // Отказы прокси (api/proxy.js): 403 — сайт не в белом списке, 429 — лимит вопросов с IP.
+    const deny={403:'Ассистент недоступен на этом сайте', 429:'Слишком много вопросов, попробуйте через 10 минут'}[r.status];
+    if(deny){ const de=new Error(deny); de.plain=true; throw de; }
     const d=await r.json();
     typing.remove();
     if(d.content&&d.content[0]){
@@ -12142,7 +12317,7 @@ ${buildAICtx()}`;
     typing.remove();
     const eDiv=document.createElement('div');
     eDiv.className='ai-msg err';
-    eDiv.textContent='Ошибка: '+e.message;
+    eDiv.textContent=e.plain ? e.message : 'Ошибка: '+e.message;
     msgs.appendChild(eDiv);
     _aiHistory.pop();
   }
