@@ -379,6 +379,8 @@ def build_config(cfg, out_dir):
         "district_normalize": cfg.get("district_normalize", {}),
         # для разделения новостей на региональные/республиканские (вкладка «Новости»)
         "news_patterns": cfg.get("news_patterns", []),
+        # false — сайт без чат-бота (нет ANTHROPIC_API_KEY в Vercel-проекте региона)
+        "ai_assistant": cfg.get("ai_assistant", True),
     }
     p = write(out_dir, "dashboard_config.json", dc); rep("dashboard_config.json", None, p)
 

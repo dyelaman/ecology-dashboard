@@ -1,5 +1,8 @@
 // ── Чат-бот: только со своих сайтов ────────────────────────────────────────
 // POST (пересылка в Anthropic) принимается лишь с этих origin, остальным — 403.
+// Preflight и сам 403 отдаём с CORS для любого origin: иначе браузер оборвёт запрос
+// («Failed to fetch»), и окно чат-бота не сможет показать «Ассистент недоступен».
+// В Anthropic с чужого origin запрос всё равно не уходит — отказ на POST, до лимита.
 // Дополнительные origin без правки кода: env CHAT_ALLOWED_ORIGINS="https://a.kz,https://b.kz"
 // (после изменения env нужен новый деплой). GET (новости) открыт для всех.
 const CHAT_ORIGINS = new Set([
@@ -55,9 +58,7 @@ export default async function handler(req, res) {
   if (req.method === 'OPTIONS') {
     const wantsPost = String(req.headers['access-control-request-method'] || '').toUpperCase() === 'POST';
     if (!wantsPost) { setOpenCors(res); return res.status(200).end(); }
-    res.setHeader('Vary', 'Origin');
-    if (!CHAT_ORIGINS.has(origin)) return res.status(403).end();
-    setChatCors(res, origin);
+    setChatCors(res, origin || '*');
     return res.status(200).end();
   }
 
@@ -97,8 +98,8 @@ export default async function handler(req, res) {
 
   // ── Anthropic proxy ──────────────────────────────────────────────────────
   if (req.method === 'POST') {
-    res.setHeader('Vary', 'Origin');
     if (!CHAT_ORIGINS.has(origin)) {
+      setChatCors(res, origin || '*');   // чтобы страница прочитала 403, а не «Failed to fetch»
       return res.status(403).json({ error: { type: 'forbidden', message: 'Origin not allowed' } });
     }
     setChatCors(res, origin);
