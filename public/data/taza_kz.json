@@ -1,102 +1,102 @@
 {
-  "total": 63690,
-  "done": 59073,
-  "done_pct": 92.8,
-  "cancelled": 4071,
-  "in_work": 546,
-  "overdue": 6277,
-  "overdue_pct": 9.9,
-  "median_days": 2.0,
+  "total": 64594,
+  "done": 60186,
+  "done_pct": 93.2,
+  "cancelled": 4149,
+  "in_work": 259,
+  "overdue": 6442,
+  "overdue_pct": 10.0,
+  "median_days": 2,
   "avg_days": 4.5,
   "period_from": "2024-06",
-  "period_to": "2026-11",
+  "period_to": "2026-12",
   "categories": [
     {
       "id": "4",
       "name": "Уборка территории",
-      "total": 22901,
-      "done": 22460,
-      "done_pct": 98.1,
-      "overdue": 1393,
-      "avg_days": 3.0
+      "total": 23325,
+      "done": 23087,
+      "done_pct": 99.0,
+      "overdue": 1469,
+      "avg_days": 3.1
     },
     {
       "id": "10",
       "name": "Разное",
-      "total": 10296,
-      "done": 9954,
-      "done_pct": 96.7,
-      "overdue": 1766,
-      "avg_days": 4.7
+      "total": 10452,
+      "done": 10113,
+      "done_pct": 96.8,
+      "overdue": 1805,
+      "avg_days": 4.8
     },
     {
       "id": "9",
       "name": "Благоустройство улиц",
-      "total": 6354,
-      "done": 6259,
+      "total": 6387,
+      "done": 6294,
       "done_pct": 98.5,
-      "overdue": 358,
+      "overdue": 368,
       "avg_days": 6.1
     },
     {
       "id": "3",
       "name": "Вывоз бытового мусора",
-      "total": 4189,
-      "done": 4159,
-      "done_pct": 99.3,
-      "overdue": 615,
+      "total": 4234,
+      "done": 4201,
+      "done_pct": 99.2,
+      "overdue": 622,
       "avg_days": 2.6
     },
     {
       "id": "16",
       "name": "Ремонт дорог",
-      "total": 4128,
-      "done": 3917,
-      "done_pct": 94.9,
-      "overdue": 539,
-      "avg_days": 9.2
+      "total": 4182,
+      "done": 4020,
+      "done_pct": 96.1,
+      "overdue": 549,
+      "avg_days": 9.3
     },
     {
       "id": "8",
       "name": "Озеленение",
-      "total": 2809,
-      "done": 2724,
-      "done_pct": 97.0,
-      "overdue": 308,
-      "avg_days": 7.1
+      "total": 2828,
+      "done": 2758,
+      "done_pct": 97.5,
+      "overdue": 310,
+      "avg_days": 7.3
     },
     {
       "id": "1",
       "name": "Освещение",
-      "total": 2207,
-      "done": 2124,
-      "done_pct": 96.2,
-      "overdue": 217,
+      "total": 2251,
+      "done": 2172,
+      "done_pct": 96.5,
+      "overdue": 231,
       "avg_days": 7.5
     },
     {
       "id": "6",
       "name": "Вывоз строительного мусора",
-      "total": 1702,
-      "done": 1654,
-      "done_pct": 97.2,
-      "overdue": 112,
+      "total": 1719,
+      "done": 1681,
+      "done_pct": 97.8,
+      "overdue": 116,
       "avg_days": 5.2
     },
     {
       "id": "12",
       "name": "Дворовые площадки",
-      "total": 1267,
-      "done": 1225,
-      "done_pct": 96.7,
-      "overdue": 66,
-      "avg_days": 5.6
+      "total": 1274,
+      "done": 1229,
+      "done_pct": 96.5,
+      "overdue": 67,
+      "avg_days": 5.5
     },
     {
       "id": "18",
       "name": "Очистка улиц, тротуаров и автобусных остановок от снега",
-      "total": 1181,
-      "done": 1179,
+      "total": 1184,
+      "done": 1182,
       "done_pct": 99.8,
       "overdue": 333,
       "avg_days": 1.0
@@ -104,35 +104,35 @@
     {
       "id": "11",
       "name": "Открытые люки",
-      "total": 665,
-      "done": 651,
-      "done_pct": 97.9,
-      "overdue": 227,
+      "total": 671,
+      "done": 663,
+      "done_pct": 98.8,
+      "overdue": 229,
       "avg_days": 4.4
     },
     {
       "id": "2",
       "name": "Уборка дорог (трасс)",
-      "total": 492,
-      "done": 480,
-      "done_pct": 97.6,
+      "total": 497,
+      "done": 487,
+      "done_pct": 98.0,
       "overdue": 48,
-      "avg_days": 4.2
+      "avg_days": 4.1
     },
     {
       "id": "7",
       "name": "Очистка водоемов",
       "total": 444,
-      "done": 437,
-      "done_pct": 98.4,
+      "done": 439,
+      "done_pct": 98.9,
       "overdue": 29,
       "avg_days": 2.2
     },
     {
       "id": "15",
       "name": "Уборка парков и аллей",
-      "total": 437,
-      "done": 430,
+      "total": 441,
+      "done": 434,
       "done_pct": 98.4,
       "overdue": 29,
       "avg_days": 3.6
@@ -149,47 +149,47 @@
     {
       "id": "5",
       "name": "Санитарное состояние прилегающих территорий хозяйственных субъектов",
-      "total": 300,
-      "done": 288,
-      "done_pct": 96.0,
+      "total": 301,
+      "done": 290,
+      "done_pct": 96.3,
       "overdue": 52,
       "avg_days": 7.1
     },
     {
       "id": "19",
       "name": "Принятие противогололёдных мер",
-      "total": 225,
+      "total": 226,
       "done": 225,
-      "done_pct": 100.0,
+      "done_pct": 99.6,
       "overdue": 53,
       "avg_days": 0.9
     },
     {
       "id": "13",
       "name": "Фасады зданий",
-      "total": 207,
-      "done": 199,
-      "done_pct": 96.1,
+      "total": 210,
+      "done": 200,
+      "done_pct": 95.2,
       "overdue": 16,
       "avg_days": 9.8
     },
     {
       "id": "14",
       "name": "Санитарное состояние подъездов",
-      "total": 113,
+      "total": 114,
       "done": 107,
-      "done_pct": 94.7,
+      "done_pct": 93.9,
       "overdue": 7,
       "avg_days": 9.1
     },
     {
       "id": "21",
       "name": "полив, обрезка зеленых насаждений вдоль автомобильных дорог, эко-парков",
-      "total": 111,
-      "done": 105,
-      "done_pct": 94.6,
+      "total": 113,
+      "done": 108,
+      "done_pct": 95.6,
       "overdue": 24,
-      "avg_days": 3.8
+      "avg_days": 4.5
     },
     {
       "id": "22",
@@ -231,221 +231,221 @@
   "by_region": [
     {
       "name": "Алматы",
-      "total": 17712,
-      "done": 16550,
-      "done_pct": 93.4,
-      "overdue": 2590,
-      "overdue_pct": 14.6,
-      "satisfaction": 4.21,
-      "complaints": 583,
+      "total": 17806,
+      "done": 16685,
+      "done_pct": 93.7,
+      "overdue": 2617,
+      "overdue_pct": 14.7,
+      "satisfaction": 4.08,
+      "complaints": 588,
       "complaint_pct": 3.4
     },
     {
       "name": "Туркестанская область",
-      "total": 8975,
-      "done": 8499,
-      "done_pct": 94.7,
-      "overdue": 232,
-      "overdue_pct": 2.6,
-      "satisfaction": 4.77,
+      "total": 9222,
+      "done": 8942,
+      "done_pct": 97.0,
+      "overdue": 268,
+      "overdue_pct": 2.9,
+      "satisfaction": 4.78,
       "complaints": 21,
       "complaint_pct": 0.2
     },
     {
       "name": "Астана",
-      "total": 6013,
-      "done": 5422,
-      "done_pct": 90.2,
-      "overdue": 542,
+      "total": 6080,
+      "done": 5477,
+      "done_pct": 90.1,
+      "overdue": 546,
       "overdue_pct": 9.0,
-      "satisfaction": 4.23,
-      "complaints": 205,
+      "satisfaction": 4.25,
+      "complaints": 207,
       "complaint_pct": 3.5
     },
     {
       "name": "Костанайская область",
-      "total": 5430,
-      "done": 5325,
-      "done_pct": 98.1,
+      "total": 5452,
+      "done": 5352,
+      "done_pct": 98.2,
       "overdue": 106,
-      "overdue_pct": 2.0,
-      "satisfaction": 4.53,
+      "overdue_pct": 1.9,
+      "satisfaction": 4.52,
       "complaints": 57,
       "complaint_pct": 1.1
     },
     {
       "name": "Карагандинская область",
-      "total": 4473,
-      "done": 4384,
-      "done_pct": 98.0,
-      "overdue": 140,
+      "total": 4546,
+      "done": 4445,
+      "done_pct": 97.8,
+      "overdue": 141,
       "overdue_pct": 3.1,
-      "satisfaction": 3.9,
-      "complaints": 190,
-      "complaint_pct": 4.4
+      "satisfaction": 3.87,
+      "complaints": 208,
+      "complaint_pct": 4.8
     },
     {
       "name": "Жамбылская область",
-      "total": 2161,
-      "done": 2011,
-      "done_pct": 93.1,
-      "overdue": 172,
-      "overdue_pct": 8.0,
-      "satisfaction": 4.3,
-      "complaints": 42,
+      "total": 2191,
+      "done": 2029,
+      "done_pct": 92.6,
+      "overdue": 187,
+      "overdue_pct": 8.5,
+      "satisfaction": 4.32,
+      "complaints": 43,
       "complaint_pct": 2.0
     },
     {
       "name": "Алматинская область",
-      "total": 2020,
-      "done": 1685,
-      "done_pct": 83.4,
-      "overdue": 452,
-      "overdue_pct": 22.4,
-      "satisfaction": 3.13,
-      "complaints": 155,
-      "complaint_pct": 8.3
-    },
-    {
-      "name": "Кызылординская область",
-      "total": 1678,
-      "done": 1618,
-      "done_pct": 96.4,
-      "overdue": 24,
-      "overdue_pct": 1.4,
-      "satisfaction": 3.96,
-      "complaints": 110,
-      "complaint_pct": 7.0
+      "total": 2034,
+      "done": 1708,
+      "done_pct": 84.0,
+      "overdue": 460,
+      "overdue_pct": 22.6,
+      "satisfaction": 3.12,
+      "complaints": 157,
+      "complaint_pct": 8.4
     },
     {
       "name": "Абайская область",
-      "total": 1662,
-      "done": 1538,
+      "total": 1734,
+      "done": 1604,
       "done_pct": 92.5,
-      "overdue": 47,
-      "overdue_pct": 2.8,
-      "satisfaction": 3.61,
-      "complaints": 71,
-      "complaint_pct": 4.5
+      "overdue": 57,
+      "overdue_pct": 3.3,
+      "satisfaction": 3.67,
+      "complaints": 73,
+      "complaint_pct": 4.4
+    },
+    {
+      "name": "Кызылординская область",
+      "total": 1694,
+      "done": 1636,
+      "done_pct": 96.6,
+      "overdue": 24,
+      "overdue_pct": 1.4,
+      "satisfaction": 3.97,
+      "complaints": 110,
+      "complaint_pct": 6.9
     },
     {
       "name": "Северо-Казахстанская область",
-      "total": 1625,
-      "done": 1490,
-      "done_pct": 91.7,
-      "overdue": 166,
-      "overdue_pct": 10.2,
-      "satisfaction": 3.54,
+      "total": 1645,
+      "done": 1512,
+      "done_pct": 91.9,
+      "overdue": 174,
+      "overdue_pct": 10.6,
+      "satisfaction": 3.52,
       "complaints": 59,
-      "complaint_pct": 3.8
+      "complaint_pct": 3.7
     },
     {
       "name": "Восточно-Казахстанская область",
-      "total": 1579,
-      "done": 1419,
+      "total": 1624,
+      "done": 1460,
       "done_pct": 89.9,
-      "overdue": 261,
-      "overdue_pct": 16.5,
-      "satisfaction": 3.54,
-      "complaints": 96,
-      "complaint_pct": 6.5
+      "overdue": 264,
+      "overdue_pct": 16.3,
+      "satisfaction": 3.59,
+      "complaints": 103,
+      "complaint_pct": 6.8
     },
     {
       "name": "Актюбинская область",
-      "total": 1427,
-      "done": 1297,
-      "done_pct": 90.9,
-      "overdue": 80,
+      "total": 1475,
+      "done": 1355,
+      "done_pct": 91.9,
+      "overdue": 82,
       "overdue_pct": 5.6,
-      "satisfaction": 3.4,
+      "satisfaction": 3.38,
       "complaints": 65,
-      "complaint_pct": 4.8
+      "complaint_pct": 4.6
     },
     {
       "name": "Шымкент",
-      "total": 1394,
-      "done": 1117,
-      "done_pct": 80.1,
-      "overdue": 262,
+      "total": 1418,
+      "done": 1143,
+      "done_pct": 80.6,
+      "overdue": 267,
       "overdue_pct": 18.8,
-      "satisfaction": 3.49,
-      "complaints": 99,
+      "satisfaction": 3.48,
+      "complaints": 100,
       "complaint_pct": 7.6
     },
     {
       "name": "Западно-Казахстанская область",
-      "total": 1346,
-      "done": 1301,
-      "done_pct": 96.7,
-      "overdue": 346,
-      "overdue_pct": 25.7,
-      "satisfaction": 2.52,
-      "complaints": 126,
-      "complaint_pct": 10.3
+      "total": 1373,
+      "done": 1307,
+      "done_pct": 95.2,
+      "overdue": 367,
+      "overdue_pct": 26.7,
+      "satisfaction": 2.43,
+      "complaints": 127,
+      "complaint_pct": 10.2
     },
     {
       "name": "Акмолинская область",
-      "total": 1262,
-      "done": 1115,
-      "done_pct": 88.4,
-      "overdue": 66,
+      "total": 1301,
+      "done": 1149,
+      "done_pct": 88.3,
+      "overdue": 68,
       "overdue_pct": 5.2,
-      "satisfaction": 2.69,
-      "complaints": 125,
-      "complaint_pct": 11.0
+      "satisfaction": 2.63,
+      "complaints": 127,
+      "complaint_pct": 10.8
     },
     {
       "name": "Павлодарская область",
-      "total": 1231,
-      "done": 1161,
-      "done_pct": 94.3,
-      "overdue": 280,
-      "overdue_pct": 22.7,
-      "satisfaction": 3.2,
-      "complaints": 108,
-      "complaint_pct": 9.6
+      "total": 1250,
+      "done": 1175,
+      "done_pct": 94.0,
+      "overdue": 289,
+      "overdue_pct": 23.1,
+      "satisfaction": 3.21,
+      "complaints": 113,
+      "complaint_pct": 9.9
     },
     {
       "name": "Атырауская область",
-      "total": 1164,
-      "done": 1048,
-      "done_pct": 90.0,
-      "overdue": 68,
+      "total": 1183,
+      "done": 1069,
+      "done_pct": 90.4,
+      "overdue": 69,
       "overdue_pct": 5.8,
-      "satisfaction": 3.67,
-      "complaints": 60,
+      "satisfaction": 3.75,
+      "complaints": 61,
       "complaint_pct": 5.4
     },
     {
       "name": "Мангистауская область",
-      "total": 1145,
-      "done": 925,
-      "done_pct": 80.8,
-      "overdue": 223,
-      "overdue_pct": 19.5,
+      "total": 1158,
+      "done": 948,
+      "done_pct": 81.9,
+      "overdue": 228,
+      "overdue_pct": 19.7,
       "satisfaction": 3.67,
-      "complaints": 51,
-      "complaint_pct": 4.7
+      "complaints": 53,
+      "complaint_pct": 4.8
     },
     {
       "name": "Жетысуская область",
-      "total": 956,
-      "done": 781,
-      "done_pct": 81.7,
-      "overdue": 152,
-      "overdue_pct": 15.9,
-      "satisfaction": 3.57,
-      "complaints": 42,
+      "total": 969,
+      "done": 790,
+      "done_pct": 81.5,
+      "overdue": 157,
+      "overdue_pct": 16.2,
+      "satisfaction": 3.62,
+      "complaints": 43,
       "complaint_pct": 4.6
     },
     {
       "name": "Улытауская область",
-      "total": 437,
-      "done": 387,
-      "done_pct": 88.6,
-      "overdue": 68,
-      "overdue_pct": 15.6,
-      "satisfaction": 2.7,
+      "total": 439,
+      "done": 400,
+      "done_pct": 91.1,
+      "overdue": 71,
+      "overdue_pct": 16.2,
+      "satisfaction": 2.72,
       "complaints": 28,
       "complaint_pct": 6.8
     }
@@ -569,56 +569,56 @@
     },
     {
       "ym": "2026-11",
-      "total": 1739
+      "total": 2432
+    },
+    {
+      "ym": "2026-12",
+      "total": 211
     }
   ],
   "satisfaction": [
     {
       "region": "Западно-Казахстанская область",
-      "rating": 2.52
+      "rating": 2.43
     },
     {
       "region": "Акмолинская область",
-      "rating": 2.69
+      "rating": 2.63
     },
     {
       "region": "Улытауская область",
-      "rating": 2.7
+      "rating": 2.72
     },
     {
       "region": "Алматинская область",
-      "rating": 3.13
+      "rating": 3.12
     },
     {
       "region": "Павлодарская область",
-      "rating": 3.2
+      "rating": 3.21
     },
     {
       "region": "Актюбинская область",
-      "rating": 3.4
+      "rating": 3.38
     },
     {
       "region": "Шымкент",
-      "rating": 3.49
-    },
-    {
-      "region": "Восточно-Казахстанская область",
-      "rating": 3.54
+      "rating": 3.48
     },
     {
       "region": "Северо-Казахстанская область",
-      "rating": 3.54
+      "rating": 3.52
+    },
+    {
+      "region": "Восточно-Казахстанская область",
+      "rating": 3.59
     },
     {
       "region": "Жетысуская область",
-      "rating": 3.57
+      "rating": 3.62
     },
     {
       "region": "Абайская область",
-      "rating": 3.61
-    },
-    {
-      "region": "Атырауская область",
       "rating": 3.67
     },
     {
@@ -626,38 +626,42 @@
       "rating": 3.67
     },
     {
+      "region": "Атырауская область",
+      "rating": 3.75
+    },
+    {
       "region": "Карагандинская область",
-      "rating": 3.9
+      "rating": 3.87
     },
     {
       "region": "Кызылординская область",
-      "rating": 3.96
+      "rating": 3.97
     },
     {
       "region": "Алматы",
-      "rating": 4.21
+      "rating": 4.08
     },
     {
       "region": "Астана",
-      "rating": 4.23
+      "rating": 4.25
     },
     {
       "region": "Жамбылская область",
-      "rating": 4.3
+      "rating": 4.32
     },
     {
       "region": "Костанайская область",
-      "rating": 4.53
+      "rating": 4.52
     },
     {
       "region": "Туркестанская область",
-      "rating": 4.77
+      "rating": 4.78
     }
   ],
   "speed": {
-    "same_day": 15816,
-    "d1_3": 19148,
-    "d4_7": 13722,
-    "over_7": 10386
+    "same_day": 15978,
+    "d1_3": 19500,
+    "d4_7": 14066,
+    "over_7": 10641
   }
 }

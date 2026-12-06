@@ -34,11 +34,11 @@ FIRE_CSV       = "/Users/alprasalam/Desktop/проекты/Кейс по эко�
 WATER_CSV      = "/Users/alprasalam/Desktop/проекты/Кейс по экологии/выгрузки по НБД СОС/view_water_emissions_full.csv"
 # Таза Казахстан
 TAZA_DIR = "/Users/alprasalam/Desktop/проекты/Кейс по экологии/выгрузки по Таза Казахстан"
-TAZA_REQUESTS_CSV   = f"{TAZA_DIR}/requests_share_20261119_tz5.csv"
-TAZA_REGIONS_CSV    = f"{TAZA_DIR}/region_share_20261119.csv"
-TAZA_CATS_CSV       = f"{TAZA_DIR}/request_category_share_20261119.csv"
-TAZA_COMPLAINTS_CSV = f"{TAZA_DIR}/report_complaint_share_20261119.csv"
-TAZA_SAT_CSV        = f"{TAZA_DIR}/report_satisfaction_share_20261119.csv"
+TAZA_REQUESTS_CSV   = f"{TAZA_DIR}/requests_share_20261206_tz5.csv"
+TAZA_REGIONS_CSV    = f"{TAZA_DIR}/region_share_20261206.csv"
+TAZA_CATS_CSV       = f"{TAZA_DIR}/request_category_share_20261206.csv"
+TAZA_COMPLAINTS_CSV = f"{TAZA_DIR}/report_complaint_share_20261206.csv"
+TAZA_SAT_CSV        = f"{TAZA_DIR}/report_satisfaction_share_20261206.csv"
 OUT_DIR     = os.path.join(os.path.dirname(__file__), "..", "public", "data")
 CHUNKS_DIR  = os.path.join(OUT_DIR, "chunks")
 
