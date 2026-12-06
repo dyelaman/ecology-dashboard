@@ -44,6 +44,7 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;backgrou
 .wr-tbl{width:100%;border-collapse:collapse;font-size:11px}.wr-tbl th{text-align:left;font-size:10px;color:var(--text3);font-weight:600;padding:6px 8px;border-bottom:1px solid var(--border2)}
 .wr-tbl td{padding:5px 8px;border-bottom:0.5px solid var(--border)}.wr-tbl .n{text-align:right;font-variant-numeric:tabular-nums}
 .wr-list .nbd-list-row{cursor:default}
+.nl-wide .nbd-list-row{grid-template-columns:minmax(0,2.2fr) 1fr 110px}
 #kdOrgList .nbd-list-row{grid-template-columns:minmax(0,2.2fr) 1fr 64px}
 .kpi.kd-click{cursor:pointer;transition:box-shadow .15s}.kpi.kd-click:hover{box-shadow:0 2px 10px rgba(0,0,0,.08)}
 .kpi.kd-click.kd-on{background:#f0fdf4;box-shadow:inset 0 0 0 1px var(--green)}
@@ -715,7 +716,7 @@ input[type=file]{display:none}
     <img src="./taza-logo.png" alt="Таза Қазақстан" style="height:56px;width:auto;flex-shrink:0;object-fit:contain">
     <div>
       <div class="hdr-title" data-i18n="title">Единая Национальная система мониторинга экологии и благоустройства</div>
-      <div class="hdr-sub" data-i18n="sub">Smart Data Ukimet · Е-Өтініш · iKomek · Таза Қазақстан · НБД СОС · Қазақстан Ғарыш Сапары</div>
+      <div class="hdr-sub" data-i18n="sub">Smart Data Ukimet · Е-Өтініш · iKomek · Таза Қазақстан · НБД СОС · Жасыл Даму · Қазақстан Ғарыш Сапары</div>
     </div>
   </div>
   <div style="display:flex;align-items:center;gap:8px">
@@ -740,6 +741,7 @@ input[type=file]{display:none}
   <div class="tab" onclick="switchTab('taza',this)"><span data-i18n="tab_taza">Таза Казахстан</span></div>
   <div class="tab" onclick="switchTab('emissions',this)"><span data-i18n="tab_em">Мониторинг НБД СОС</span> <span class="tip" data-tip="НБД СОС — Национальный банк данных состояния окружающей среды">?</span></div>
   <div class="tab" onclick="switchTab('kgs',this)"><span data-i18n="tab_kgs">КГС</span> <span class="tip" data-tip="КГС — «Казахстан Гарыш Сапары», спутниковый мониторинг территории">?</span></div>
+  <div class="tab" id="tabZhasyl" style="display:none" onclick="switchTab('zhasyl',this)"><span>Жасыл Даму</span> <span class="tip" data-tip="АО «Жасыл Даму» — вывоз отходов по маршрутным листам: план, выполнение и вес по регионам">?</span></div>
   <div class="tab" onclick="switchTab('waste',this)" style="display:none"><span data-i18n="tab_waste">Отходы</span></div>
   <div class="tab" onclick="switchTab('hearings',this)"><span data-i18n="tab_hear">Социальное напряжение</span></div>
   <div class="tab" id="tabNews" onclick="switchTab('news',this)"><span data-i18n="tab_news">Новости</span> <span id="newsDot" style="display:none" class="tab-dot"></span></div>
@@ -888,7 +890,7 @@ input[type=file]{display:none}
 
   <!-- KPIs -->
   <div class="kpi-grid" style="margin-bottom:14px">
-    <div class="kpi"><div class="kpi-lbl" data-i18n="kpi_eco">Всего обращений</div><div class="kpi-val" id="kpiEco">398 641</div><div class="kpi-d nu" id="kpiEcoSub">с 01.07.2021</div></div>
+    <div class="kpi"><div class="kpi-lbl" data-i18n="kpi_eco">Всего обращений</div><div class="kpi-val" id="kpiEco">403 387</div><div class="kpi-d nu" id="kpiEcoSub">с 01.07.2021</div></div>
     <div class="kpi" style="cursor:pointer" onclick="switchTab('taza',document.querySelector('[onclick*=\'taza\']'))"><div class="kpi-lbl" data-i18n="kpi_taza">Таза Казахстан</div><div class="kpi-val" id="kpiTaza">42 644</div><div class="kpi-d nu" id="kpiTazaSub">заявок · июн 2024–апр 2026</div></div>
     <div class="kpi" id="kpiIkomCard"><div class="kpi-lbl" data-i18n="kpi_ikom">iKomek звонков</div><div class="kpi-val" id="kpiIkom">16 103</div><div class="kpi-d nu" id="kpiIkomSub">с 01.04.2019</div></div>
     <div class="kpi"><div class="kpi-lbl">Перенаправленные обращения</div><div class="kpi-val" id="kpiFwdTotal" style="color:#7c3aed">—</div><div class="kpi-d nu" id="kpiFwdSub">—</div></div>
@@ -1027,7 +1029,7 @@ input[type=file]{display:none}
       <div>
         <div class="card-title" style="margin:0" data-i18n="appeals.block.preview">Общая информация по обращениям</div>
         <div style="display:flex;align-items:center;gap:6px;margin-top:3px;flex-wrap:wrap">
-          <span style="font-size:10px;color:var(--text3);font-style:italic">Репрезентативная выборка: 1 944 из 398 641 обращений</span>
+          <span style="font-size:10px;color:var(--text3);font-style:italic">Репрезентативная выборка: 1 944 из 403 387 обращений</span>
           <span id="prvChunkBadge" style="display:none;font-size:10px;font-weight:600;padding:2px 8px;border-radius:10px;background:rgba(8,145,178,0.12);color:#0891B2;border:1px solid rgba(8,145,178,0.3)"></span>
         </div>
       </div>
@@ -1384,7 +1386,7 @@ input[type=file]{display:none}
   <!-- ── ОТХОДЫ: НБД СОС (образование и переработка) + Жасыл Даму (вывоз) — добавлено 20.11.2026.
        Данные: data/waste_regions.json (scripts/process_waste.py). Нет файла — блок не показывается. ── -->
   <div id="wrWrap" style="display:none">
-  <div class="block-title" style="margin-top:20px">Отходы <span style="font-size:10px;color:var(--text3);font-weight:400;text-transform:none;letter-spacing:0">· источники: <b>НБД СОС</b> — отчётность предприятий, <b>Жасыл Даму</b> — вывоз по маршрутным листам</span></div>
+  <div class="block-title" style="margin-top:20px">Отходы <span style="font-size:10px;color:var(--text3);font-weight:400;text-transform:none;letter-spacing:0">· источник: <b>НБД СОС</b> — отчётность предприятий · вывоз отходов — на вкладке «Жасыл Даму»</span></div>
   <div class="card" id="wrCard" style="padding:14px;margin-bottom:14px">
     <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:12px">
       <div class="card-title" style="margin:0">♻️ Образование и переработка отходов — НБД СОС <span style="font-size:10px;color:var(--text3);font-weight:400" id="wrPeriod"></span></div>
@@ -1407,8 +1409,94 @@ input[type=file]{display:none}
     </div>
     <div class="coverage-note coverage-info" style="display:block;margin:12px 0 0" id="wrNote"></div>
   </div>
+  </div>
+
+  <!-- ── НОВЫЕ ВИТРИНЫ НБД СОС (получены 06.12.2026): data/nbd_local.json, scripts/process_nbd_local.py.
+       Нет файла — блок не показывается. Что с чем пересекается — в примечаниях карточек и CONTEXT.md §11. ── -->
+  <div id="nlWrap" style="display:none">
+  <div class="card" id="nlStorCard" style="padding:14px;margin-bottom:14px">
+    <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:12px">
+      <div class="card-title" style="margin:0">🏭 Накопление отходов по регионам — НБД СОС <span style="font-size:10px;color:var(--text3);font-weight:400" id="nlStorPeriod"></span></div>
+      <div style="display:flex;gap:5px;flex-wrap:wrap" id="nlStorYears"></div>
+    </div>
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin-bottom:14px">
+      <div class="kpi"><div class="kpi-lbl">Образовано отходов</div><div class="kpi-val" id="nlStG">—</div><div class="kpi-d nu">тонн · за отчётные кварталы</div></div>
+      <div class="kpi"><div class="kpi-lbl">Фактический объём на местах хранения</div><div class="kpi-val" id="nlStA">—</div><div class="kpi-d nu">тонн · как указано в отчётах</div></div>
+      <div class="kpi"><div class="kpi-lbl">Передано</div><div class="kpi-val" id="nlStT" style="color:#16a34a">—</div><div class="kpi-d nu" id="nlStTp">—</div></div>
+      <div class="kpi"><div class="kpi-lbl">Предприятий</div><div class="kpi-val" id="nlStO">—</div><div class="kpi-d nu" id="nlStR">—</div></div>
+    </div>
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(340px,1fr));gap:14px;margin-bottom:14px">
+      <div><div class="card-title">Образовано отходов по регионам <span style="font-size:9px;color:var(--text3);font-weight:400">т</span></div><div id="nlStRegList" class="region-list-scroll wr-list" style="max-height:300px"></div></div>
+      <div><div class="card-title">Крупнейшие предприятия <span style="font-size:9px;color:var(--text3);font-weight:400">т образовано</span></div><div id="nlStOrgList" class="region-list-scroll wr-list nl-wide" style="max-height:300px"></div></div>
+    </div>
+    <div><div class="card-title">Виды отходов <span style="font-size:9px;color:var(--text3);font-weight:400">т образовано</span></div><div id="nlStTypList" class="region-list-scroll wr-list nl-wide" style="max-height:220px"></div></div>
+    <div class="coverage-note coverage-info" style="display:block;margin:12px 0 0" id="nlStNote"></div>
+  </div>
+
+  <div class="card" id="nlBurCard" style="padding:14px;margin-bottom:14px">
+    <div class="card-title">⛏️ Захоронение отходов — НБД СОС <span style="font-size:10px;color:var(--text3);font-weight:400" id="nlBurPeriod"></span></div>
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin-bottom:14px">
+      <div class="kpi"><div class="kpi-lbl">Мест захоронения с лимитом</div><div class="kpi-val" id="nlBuL">—</div><div class="kpi-d nu" id="nlBuRec">—</div></div>
+      <div class="kpi"><div class="kpi-lbl">Захоронено больше лимита</div><div class="kpi-val" id="nlBuOver" style="color:#dc2626">—</div><div class="kpi-d up" id="nlBuOverPct">—</div></div>
+      <div class="kpi"><div class="kpi-lbl">Предприятий</div><div class="kpi-val" id="nlBuO">—</div><div class="kpi-d nu">сдали отчёт о захоронении</div></div>
+      <div class="kpi"><div class="kpi-lbl">Медианный объём захоронения</div><div class="kpi-val" id="nlBuMed">—</div><div class="kpi-d nu">тонн на запись</div></div>
+    </div>
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(340px,1fr));gap:14px;margin-bottom:14px">
+      <div><div class="card-title">Превышения лимита захоронения по регионам <span style="font-size:9px;color:var(--text3);font-weight:400">записей</span></div><div id="nlBuRegList" class="region-list-scroll wr-list" style="max-height:300px"></div></div>
+      <div><div class="card-title">Виды захораниваемых отходов <span style="font-size:9px;color:var(--text3);font-weight:400">т</span></div><div id="nlBuTypList" class="region-list-scroll wr-list nl-wide" style="max-height:300px"></div></div>
+    </div>
+    <div class="card-title">Наибольшие превышения лимита</div>
+    <div style="overflow-x:auto"><table class="wr-tbl"><thead><tr><th>Предприятие</th><th>Регион</th><th>Вид отхода</th><th class="n">Захоронено, т</th><th class="n">Лимит, т</th><th class="n">Во сколько раз</th></tr></thead><tbody id="nlBuTbl"></tbody></table></div>
+    <div class="coverage-note coverage-info" style="display:block;margin:12px 0 0" id="nlBuNote"></div>
+  </div>
+
+  <div class="card" id="nlDisCard" style="padding:14px;margin-bottom:14px">
+    <div class="card-title">💧 Сбросы сточных вод: лимит и факт — НБД СОС <span style="font-size:10px;color:var(--text3);font-weight:400" id="nlDisPeriod"></span></div>
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin-bottom:14px">
+      <div class="kpi"><div class="kpi-lbl">Сброшено загрязняющих веществ</div><div class="kpi-val" id="nlDiA">—</div><div class="kpi-d nu">тонн</div></div>
+      <div class="kpi"><div class="kpi-lbl">Использовано лимита</div><div class="kpi-val" id="nlDiP" style="color:#16a34a">—</div><div class="kpi-d nu" id="nlDiL">—</div></div>
+      <div class="kpi"><div class="kpi-lbl">Предприятий</div><div class="kpi-val" id="nlDiO">—</div><div class="kpi-d nu" id="nlDiOut">—</div></div>
+      <div class="kpi"><div class="kpi-lbl">Превышений лимита</div><div class="kpi-val" id="nlDiOver">—</div><div class="kpi-d nu" id="nlDiOverSub">—</div></div>
+    </div>
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(340px,1fr));gap:14px">
+      <div><div class="card-title">Вещества по фактическому сбросу <span style="font-size:9px;color:var(--text3);font-weight:400">т · доля лимита</span></div><div id="nlDiPolList" class="region-list-scroll wr-list" style="max-height:300px"></div></div>
+      <div><div class="card-title">Предприятия <span style="font-size:9px;color:var(--text3);font-weight:400">т · доля лимита</span></div><div id="nlDiOrgList" class="region-list-scroll wr-list nl-wide" style="max-height:300px"></div></div>
+    </div>
+    <div class="coverage-note coverage-info" style="display:block;margin:12px 0 0" id="nlDiNote"></div>
+  </div>
+
+  <div class="card" id="nlAirCard" style="padding:14px;margin-bottom:14px">
+    <div class="card-title">📡 Автоматический мониторинг: что пришло после июля <span style="font-size:10px;color:var(--text3);font-weight:400" id="nlAirPeriod"></span></div>
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin-bottom:14px">
+      <div class="kpi"><div class="kpi-lbl">Предприятий в новой витрине</div><div class="kpi-val" id="nlAiO">—</div><div class="kpi-d nu" id="nlAiOs">—</div></div>
+      <div class="kpi"><div class="kpi-lbl">Источников выбросов</div><div class="kpi-val" id="nlAiS">—</div><div class="kpi-d nu">с данными</div></div>
+      <div class="kpi"><div class="kpi-lbl">Новых месяцев</div><div class="kpi-val" id="nlAiM" style="color:#16a34a">—</div><div class="kpi-d nu" id="nlAiMs">—</div></div>
+      <div class="kpi"><div class="kpi-lbl">Аномальных значений</div><div class="kpi-val" id="nlAiA" style="color:#d97706">—</div><div class="kpi-d nu">скачки и отрицательные</div></div>
+    </div>
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(340px,1fr));gap:14px;margin-bottom:14px">
+      <div><div class="card-title">Источников с данными по месяцам <span style="font-size:9px;color:var(--text3);font-weight:400">шт. · зелёным — месяцы, которых не было</span></div><div class="rc-host" style="height:240px"><canvas id="nlAirChart"></canvas></div></div>
+      <div><div class="card-title">Предприятий по регионам <span style="font-size:9px;color:var(--text3);font-weight:400">шт.</span></div><div id="nlAiRegList" class="region-list-scroll wr-list" style="max-height:240px"></div></div>
+    </div>
+    <div class="card-title">Аномалии в значениях — проверить у владельца данных</div>
+    <div style="overflow-x:auto"><table class="wr-tbl"><thead><tr><th>Предприятие</th><th>Регион</th><th>Вещество</th><th>Месяц</th><th>Что не так</th></tr></thead><tbody id="nlAiTbl"></tbody></table></div>
+    <div class="coverage-note coverage-info" style="display:block;margin:12px 0 0" id="nlAiNote"></div>
+  </div>
+  </div>
+
+</div>
+
+<!-- panel-waste: элементы перенесены в subpanel-land внутри panel-emissions -->
+<div id="panel-waste" class="panel" style="display:none"></div>
+
+<!-- ЖАСЫЛ ДАМУ — вывоз отходов по маршрутным листам. Отдельный модуль с 06.12.2026.
+     Данные: data/waste_regions.json → zhasyl (scripts/process_waste.py). Нет данных — вкладка скрыта. -->
+<div id="panel-zhasyl" class="panel">
+  <div id="zdBanner" style="padding:14px 18px;margin-bottom:12px;border-radius:8px;border-left:4px solid #16a34a;background:#f0fdf4">
+    <div id="zdBannerMain" style="font-size:18px;font-weight:700;line-height:1.3;margin-bottom:4px"></div>
+    <div id="zdBannerSub" style="font-size:12px;line-height:1.5;color:var(--text2)"></div>
+  </div>
   <div class="card" id="zdCard" style="padding:14px;margin-bottom:14px">
-    <div class="card-title">🚛 Вывоз отходов по маршрутным листам — Жасыл Даму <span style="font-size:10px;color:var(--text3);font-weight:400" id="zdPeriod"></span></div>
+    <div class="card-title">🚛 Вывоз отходов по маршрутным листам <span style="font-size:10px;color:var(--text3);font-weight:400" id="zdPeriod"></span></div>
     <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin-bottom:14px">
       <div class="kpi"><div class="kpi-lbl">Вывезено отходов</div><div class="kpi-val" id="zdKpiW">—</div><div class="kpi-d nu">тонн</div></div>
       <div class="kpi"><div class="kpi-lbl">Маршрутных листов</div><div class="kpi-val" id="zdKpiSheets">—</div><div class="kpi-d nu">шт.</div></div>
@@ -1423,12 +1511,7 @@ input[type=file]{display:none}
     <div style="overflow-x:auto"><table class="wr-tbl"><thead><tr><th>Регион</th><th class="n">Маршрутных листов</th><th class="n">Запланировано</th><th class="n">Выполнено</th><th class="n">Доля выполнения</th><th class="n">Сдач отходов</th><th class="n">Вес, т</th></tr></thead><tbody id="zdTbl"></tbody></table></div>
     <div class="coverage-note coverage-info" style="display:block;margin:12px 0 0" id="zdNote"></div>
   </div>
-  </div>
-
 </div>
-
-<!-- panel-waste: элементы перенесены в subpanel-land внутри panel-emissions -->
-<div id="panel-waste" class="panel" style="display:none"></div>
 
 <!-- СОЦИАЛЬНОЕ НАПРЯЖЕНИЕ -->
 <!-- СОЦИАЛЬНОЕ НАПРЯЖЕНИЕ — индекс недовольства бездействием -->
@@ -1596,7 +1679,7 @@ input[type=file]{display:none}
     </select>
   </div>
   <div class="kpi-grid">
-    <div class="kpi"><div class="kpi-lbl">Всего обращений</div><div class="kpi-val" id="appKpiTotal">398 641</div><div class="kpi-d nu" id="appKpiTotalSub">с 01.07.2021</div></div>
+    <div class="kpi"><div class="kpi-lbl">Всего обращений</div><div class="kpi-val" id="appKpiTotal">403 387</div><div class="kpi-d nu" id="appKpiTotalSub">с 01.07.2021</div></div>
     <div class="kpi"><div class="kpi-lbl" data-i18n="taza.kpi.done">Исполнено</div><div class="kpi-val" id="appKpiDone" style="color:#16A34A">98%</div></div>
     <div class="kpi"><div class="kpi-lbl">В работе</div><div class="kpi-val" id="appKpiWork">5 457</div></div>
     <div class="kpi"><div class="kpi-lbl">Просрочено</div><div class="kpi-val" id="appKpiLate" style="color:#DC2626">885</div></div>
@@ -2374,7 +2457,7 @@ const I18N = {
   ru: {
     // Шапка
     'title':'Единая Национальная система мониторинга экологии и благоустройства',
-    'sub':'Smart Data Ukimet · Е-Өтініш · iKomek · Таза Қазақстан · НБД СОС · Қазақстан Ғарыш Сапары',
+    'sub':'Smart Data Ukimet · Е-Өтініш · iKomek · Таза Қазақстан · НБД СОС · Жасыл Даму · Қазақстан Ғарыш Сапары',
     'badge':'Прототип',
     // Табы
     'tab_main':'Обращения граждан', 'tab_taza':'Таза Казахстан',
@@ -2506,7 +2589,7 @@ const I18N = {
   kz: {
     // Шапка
     'title':'Экология мен абаттандыруды бақылаудың бірыңғай ұлттық жүйесі',
-    'sub':'Smart Data Ukimet · Е-Өтініш · iKomek · Таза Қазақстан · ҚОЖ ҰДБ · Қазақстан Ғарыш Сапары',
+    'sub':'Smart Data Ukimet · Е-Өтініш · iKomek · Таза Қазақстан · ҚОЖ ҰДБ · Жасыл Даму · Қазақстан Ғарыш Сапары',
     'badge':'Прототип',
     // Табы
     'tab_main':'Азаматтардың өтініштері', 'tab_taza':'Таза Қазақстан',
@@ -2773,7 +2856,8 @@ function switchTab(id, el) {
   if(id==='news' && !newsInit) initNews();
   if(id==='waste' && !_wasteInited) { _wasteInited=true; initWasteTab(); }
   if(id==='map' && !mapInit) initLeafletMap();
-  if(id==='emissions') { setTimeout(initNbdMap, 100); if(window._NBD_2025) renderNbd2025(); _wrInit(); }
+  if(id==='emissions') { setTimeout(initNbdMap, 100); if(window._NBD_2025) renderNbd2025(); _wrInit(); _nlInit(); }
+  if(id==='zhasyl') _wrInit();
   if(id==='correlation') { setTimeout(()=>{ if(typeof initCorrelation==='function') initCorrelation(); }, 80); }
   if(id==='hearings') { setTimeout(()=>{ if(typeof _socInit==='function') _socInit(); }, 80); }
   if(id==='kgs') {
@@ -2985,7 +3069,7 @@ function renderApplicantDemo(){
   if(_appDemoCharts._rendered) return;
   _appDemoCharts._rendered=true;
 
-  const TOTAL=398641;
+  const TOTAL=403387;
   const donut=(id,legId,segments,cutout='62%')=>{
     const ctx=document.getElementById(id); if(!ctx) return;
     const colors=['#0891B2','#16a34a','#d97706','#7c3aed','#dc2626','#6b7280','#f97316','#0d9488'];
@@ -9557,7 +9641,7 @@ const _KD_DEF={
 let _kdKey=null, _kdChart=null;
 function _kdOpen(key){
   _kdKey = (key && _kdKey!==key) ? key : null;
-  if(_kdKey && !window._KD && typeof applyTimeEngine==='function') applyTimeEngine();
+  if(_kdKey && !window._KD && typeof applyTimeEngine==='function'){ try{ applyTimeEngine(); }catch(_){} }
   _kdRender();
   if(_kdKey) document.getElementById('kdPanel').scrollIntoView({behavior:'smooth',block:'nearest'});
 }
@@ -9610,6 +9694,78 @@ function _kdRender(){
   }
 })();
 
+// ── Новые витрины НБД СОС (*_local): накопление и захоронение отходов, сбросы, свежие месяцы мониторинга ──
+// Источник: data/nbd_local.json (scripts/process_nbd_local.py).
+let _NL = null, _nlYear = 'all', _nlChart = null, _nlLoading = false;
+function _nlInit(){
+  if(_NL){ _nlRender(); return; }
+  if(_nlLoading) return;
+  _nlLoading = true;
+  fetch('./data/nbd_local.json').then(r => r.ok ? r.json() : null).then(d => {
+    if(!d || !d.storage) return;
+    _NL = d; document.getElementById('nlWrap').style.display = ''; _nlRender();
+  }).catch(()=>{}).finally(()=>{ _nlLoading = false; });
+}
+function _nlSetYear(y){ _nlYear = y; _nlRender(); }
+const _nlMon = m => m ? m.slice(5,7)+'.'+m.slice(0,4) : '—';
+function _nlRender(){
+  if(!_NL) return;
+  const set=(id,v)=>{ const e=document.getElementById(id); if(e) e.textContent=v; };
+  const pctOf=(a,b)=> b>0 ? _wrNum(a/b*100,1)+' %' : '—';
+  // 1. накопление
+  const S=_NL.storage, Y=S.by_year[_nlYear]||S.by_year.all;
+  document.getElementById('nlStorYears').innerHTML=['all',...S.years].map(y=>`<button class="nbd2025-tab${y===_nlYear?' active':''}" onclick="_nlSetYear('${y}')">${y==='all'?'Все годы':y}</button>`).join('');
+  set('nlStorPeriod',`· ${_nlYear==='all'?S.years[0]+'–'+S.years[S.years.length-1]+' годы':_nlYear+' год'} · загружено ${_ruDate(S.loaded)}`);
+  set('nlStG',_wrNum(Y.generated)); set('nlStA',_wrNum(Y.actual)); set('nlStT',_wrNum(Y.transferred));
+  set('nlStTp',pctOf(Y.transferred,Y.generated)+' от образованного'); set('nlStO',_wrNum(Y.orgs)); set('nlStR',_wrNum(Y.records)+' записей отчётов');
+  _wrList('nlStRegList',Y.regions.map(r=>({name:r.name,v:r.generated,a:r.actual})),'v','#d97706',v=>_wrNum(v),'т',r=>`${r.name}: образовано ${_wrNum(r.v)} т, фактический объём ${_wrNum(r.a)} т`);
+  _wrList('nlStOrgList',Y.top_orgs.map(o=>({name:o.name,v:o.value})),'v','#d97706',v=>_wrNum(v),'т');
+  _wrList('nlStTypList',Y.types.map(o=>({name:o.name,v:o.value})),'v','#0891B2',v=>_wrNum(v),'т');
+  document.getElementById('nlStNote').innerHTML='Это те же отчёты о накоплении, что уже были в НБД СОС (записи совпадают по номеру и значениям), но теперь у каждой есть регион, район и предприятие — раньше накопление нельзя было разложить по регионам. '
+    +'Фактический объём — как указан в отчёте за квартал; складывать его по кварталам одного места хранения нельзя, поэтому по регионам показано образование. Лимит хранения не выводится: в источнике у части записей вместо лимита стоит заглушка.';
+  // 2. захоронение
+  const B=_NL.burial;
+  set('nlBurPeriod',`· ${B.quarters.map(q=>q.q.split(' ')[0]).join(', ')} кв. 2026 · загружено ${_ruDate(B.loaded)}`);
+  set('nlBuL',_wrNum(B.with_limit)); set('nlBuRec',`из ${_wrNum(B.records)} записей`); set('nlBuOver',_wrNum(B.over_limit));
+  set('nlBuOverPct',pctOf(B.over_limit,B.with_limit)+' мест с лимитом'); set('nlBuO',_wrNum(B.orgs)); set('nlBuMed',_wrNum(B.median_burial,1));
+  _wrList('nlBuRegList',B.over_by_region.map(o=>({name:o.name,v:o.value})),'v','#dc2626',v=>_wrNum(v),'зап.');
+  _wrList('nlBuTypList',B.types.map(o=>({name:o.name,v:o.value})),'v','#6b7280',v=>_wrNum(v),'т');
+  document.getElementById('nlBuTbl').innerHTML=B.over.map(o=>`<tr><td>${_esc(o.org)}</td><td>${_esc(o.region)}</td><td>${_esc(o.waste)}</td><td class="n">${_wrNum(o.burial)}</td><td class="n">${_wrNum(o.limit)}</td><td class="n" style="color:#dc2626;font-weight:600">${_wrNum(o.times,1)}×</td></tr>`).join('');
+  document.getElementById('nlBuNote').innerHTML=`Новый для дашборда набор: захоронение отходов за 2026 год. Сумму по стране не показываем: в сумме выходит ${_wrNum(B.burial/1e9,1)} млрд т при лимите ${_wrNum(B.limit/1e9,1)} млрд т — `
+    +'её почти целиком дают вскрышные породы нескольких рудников Костанайской области, а у ряда записей «захоронено» больше «образовано» (похоже на накопленный итог, а не объём за квартал). Надёжнее читать число мест, где захоронено больше лимита.';
+  // 3. сбросы
+  const D=_NL.discharge;
+  set('nlDisPeriod',`· ${D.period} · загружено ${_ruDate(D.loaded)}`);
+  set('nlDiA',_wrNum(D.actual_t,1)); set('nlDiP',pctOf(D.actual_t,D.limit_t)); set('nlDiL',`лимит ${_wrNum(D.limit_t,1)} т`);
+  set('nlDiO',_wrNum(D.orgs)); set('nlDiOut',`${_wrNum(D.outlets)} выпусков · ${_wrNum(D.pollutants)} веществ`);
+  set('nlDiOver',_wrNum(D.over_tons)); set('nlDiOverSub',D.over_conc.length?`по массе; по концентрации — ${D.over_conc.length}`:'по массе и концентрации');
+  _wrList('nlDiPolList',D.by_pollutant.map(o=>({name:o.name,v:o.actual,l:o.limit})),'v','#0891B2',v=>_wrNum(v,1),'т',r=>`${r.name}: ${_wrNum(r.v,2)} т из лимита ${_wrNum(r.l,2)} т (${pctOf(r.v,r.l)})`);
+  _wrList('nlDiOrgList',D.by_org.map(o=>({name:o.name,v:o.actual,l:o.limit})),'v','#0891B2',v=>_wrNum(v,1),'т',r=>`${r.name}: ${_wrNum(r.v,1)} т из лимита ${_wrNum(r.l,1)} т (${pctOf(r.v,r.l)})`);
+  document.getElementById('nlDiNote').innerHTML=`Новый набор: квартальные отчёты о сбросах, пока только ${D.period} и ${D.orgs} предприятий. По массе лимит не превышен ни по одному веществу.`
+    +(D.over_conc.length?` По концентрации превышение одно: ${_esc(D.over_conc[0].org)}, ${_esc(D.over_conc[0].pollutant)} — ${_wrNum(D.over_conc[0].actual,2)} при лимите ${_wrNum(D.over_conc[0].limit,2)}.`:'');
+  // 4. свежие месяцы автоматического мониторинга
+  const A=_NL.air, W=_NL.water, F=_NL.fire;
+  set('nlAirPeriod',`· воздух: ${_nlMon(A.period[0])} — ${_nlMon(A.period[1])} · загружено ${_ruDate(A.loaded)}`);
+  set('nlAiO',_wrNum(A.orgs)); set('nlAiOs',`из ${A.old_orgs} в прежней витрине · новых ${A.new_orgs.length}`); set('nlAiS',_wrNum(A.sources));
+  set('nlAiM',_wrNum(A.new_months.length)); set('nlAiMs',A.new_months.length?`${_nlMon(A.new_months[0])} — ${_nlMon(A.new_months[A.new_months.length-1])}`:'—'); set('nlAiA',_wrNum(A.anomalies_n));
+  _wrList('nlAiRegList',A.by_region.map(o=>({name:o.name,v:o.value})),'v','#0891B2',v=>_wrNum(v),'шт.');
+  document.getElementById('nlAiTbl').innerHTML=A.anomalies.slice(0,10).map(o=>`<tr><td>${_esc(o.org)}</td><td>${_esc(o.region)}</td><td>${_esc(o.substance)}</td><td>${_nlMon(o.month)}</td><td>${o.kind==='скачок'?`в ${_wrNum(o.times)} раз выше обычного для этого источника`:'отрицательное значение'}</td></tr>`).join('');
+  const lastF=F.by_month.slice(-2);
+  document.getElementById('nlAiNote').innerHTML=`<b>Пересекается ли это с графиками выше?</b> Да. Новая витрина по воздуху — тот же поток автоматических замеров: её «объём выброса» равен среднему значению (г/с), умноженному на число замеров за месяц `
+    +`(проверено на ${_wrNum(A.matched_rows)} совпадающих строках, отношение ${String(A.match_ratio_median).replace('.',',')}). Это сумма мгновенных показаний, а не масса выброса, и она зависит от частоты замеров, поэтому складывать её по предприятиям нельзя — здесь показано только, кто и за какие месяцы передал данные. `
+    +`Числа превышений ПДК в новой витрине нет, поэтому блок превышений выше остаётся по ${_nlMon(A.old_last)}. Новые предприятия: ${A.new_orgs.map(_esc).join('; ')}. `
+    +`<b>Вода:</b> ${_wrNum(W.rows)} строк по ${_wrNum(W.orgs)} предприятиям до ${_nlMon(W.period[1])}; pH в норме (6–9) только в ${_wrNum(W.ph_in_norm)} из ${_wrNum(W.ph_filled)}, в ${_wrNum(W.ph_zero_or_negative)} стоит ноль или отрицательное число — похоже на неисправные датчики. `
+    +`<b>Факелы:</b> до сентября 2026 объём газа почти нулевой, затем ${lastF.map(x=>`${_nlMon(x.m)} — ${_wrNum(x.value)}`).join(', ')} — скачок, который нужно подтвердить у владельца данных.`;
+  const cv=document.getElementById('nlAirChart');
+  if(cv && typeof Chart!=='undefined'){
+    if(_nlChart) _nlChart.destroy();
+    _nlChart=new Chart(cv,{type:'bar',data:{labels:A.by_month.map(x=>_nlMon(x.m).slice(0,3)+x.m.slice(2,4)),datasets:[{label:'Источников с данными',data:A.by_month.map(x=>x.sources),backgroundColor:A.by_month.map(x=>x.new?'#16a34a':'#9ccfdc'),borderRadius:3}]},
+      options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false},datalabels:{display:false},tooltip:{callbacks:{title:it=>_nlMon(A.by_month[it[0].dataIndex].m),label:c=>{const x=A.by_month[c.dataIndex];return `${x.sources} источников · ${x.orgs} предприятий`;}}}},
+        scales:{y:{beginAtZero:true,ticks:{font:{size:10}}},x:{ticks:{font:{size:9},maxRotation:0,autoSkip:true},grid:{display:false}}}}});
+  }
+}
+_nlInit();   // при старте — чтобы чат-бот знал эти данные, даже если вкладка НБД СОС не открывалась
+
 // ── Отходы: НБД СОС (образование и переработка) + Жасыл Даму (вывоз по маршрутным листам) ──────────────
 // Источник: data/waste_regions.json (scripts/process_waste.py). Загружается при первом открытии вкладки НБД СОС.
 let _WR = null, _wrYear = 'all', _wrChart = null, _wrLoading = false;
@@ -9622,9 +9778,11 @@ function _wrInit(){
     if(!d || !d.nbd) return;
     _WR = d;
     document.getElementById('wrWrap').style.display = '';
+    if(d.zhasyl){ const tb=document.getElementById('tabZhasyl'); if(tb) tb.style.display=''; }
     _wrRender(); _zdRender();
   }).catch(()=>{}).finally(()=>{ _wrLoading = false; });
 }
+_wrInit();   // при старте: по наличию данных решается, показывать ли вкладку «Жасыл Даму»
 function _wrSetYear(y){ _wrYear = y; _wrRender(); }
 function _wrList(elId, rows, key, col, fmt, unit, hint){
   const el = document.getElementById(elId); if(!el) return;
@@ -9691,6 +9849,15 @@ function _zdRender(){
     + `<td class="n"${r.pct<80?' style="color:#dc2626;font-weight:600"':''}>${_wrNum(r.pct,1)} %</td><td class="n">${_wrNum(r.delivered)}</td>`
     + `<td class="n">${r.weight_t ? _wrNum(r.weight_t) : (r.fact ? '<span style="color:var(--text3)">вес не указан</span>' : '—')}</td></tr>`).join('');
   const noW = Z.regions.filter(r=>r.fact && !r.weight_t).length, low = Z.regions.filter(r=>r.pct<80).length;
+  const lowNames = Z.regions.filter(r=>r.pct<80).sort((a,b)=>a.pct-b.pct).map(r=>`${r.name} — ${_wrNum(r.pct,1)} %`);
+  const bn=document.getElementById('zdBanner');
+  if(bn){
+    const warn = T.pct < 90;
+    bn.style.borderLeftColor = warn ? '#d97706' : '#16a34a'; bn.style.background = warn ? '#fffbeb' : '#f0fdf4';
+    document.getElementById('zdBannerMain').textContent = `План вывоза отходов выполнен на ${_wrNum(T.pct,1)} %: ${_wrNum(T.fact)} точек из ${_wrNum(T.plan)}`;
+    document.getElementById('zdBannerSub').innerHTML = `Вывезено <b>${_wrNum(T.weight_t)} т</b> по ${_wrNum(T.sheets)} маршрутным листам · регионов в данных: ${T.regions} из 20`
+      + (lowNames.length ? ` · ниже 80 %: ${lowNames.join(', ')}` : '');
+  }
   document.getElementById('zdNote').innerHTML = 'В витрине нет периода — за какое время эти показатели, источник не указывает. Смысл колонок взят из их названий: запланировано и выполнено — точки вывоза по маршрутным листам, сдач — число сдач отходов с весом.'
     + (noW ? ` Регионов, где вывоз выполнен, а вес не указан: ${noW}.` : '') + (low ? ` Регионов с выполнением ниже 80 %: ${low}.` : '');
 }
@@ -12258,7 +12425,7 @@ function buildAICtx(){
     const ik=_DATA.summary.ikomek||{};
     p.push('## Обращения граждан (eObr)');
     p.push(`Всего: ${a.total.toLocaleString('ru')}, Выполнено: ${a.done.toLocaleString('ru')} (${Math.round(a.done/a.total*100)}%), В работе: ${a.work.toLocaleString('ru')}, Просрочено: ${a.late.toLocaleString('ru')}, Дубликаты: ${(a.duplicates||0).toLocaleString('ru')}, Перенаправлено: ${(a.forwarded||0).toLocaleString('ru')}`);
-    p.push(`iKomek обращений: ${(ik.total||0).toLocaleString('ru')}`);
+    p.push(`iKomek 109, звонков по экологии и благоустройству: ${((typeof _IK!=='undefined'&&_IK&&_IK.n)||ik.total||0).toLocaleString('ru')}`);
     if(_DATA.summary.regions&&_DATA.summary.regions.length){
       const topR=_DATA.summary.regions.slice(0,8).map(r=>r[0]+': '+r[1].toLocaleString('ru')).join(', ');
       p.push(`Топ регионов по обращениям: ${topR}`);
@@ -12313,6 +12480,83 @@ function buildAICtx(){
     if(w.by_region&&w.by_region.length) p.push('По регионам: '+w.by_region.map(r=>`${r.name}: pH ${r.ph_mean}, поток ${r.flow_mean} м³/ч`).join('; '));
     if(w.by_org&&w.by_org.length) p.push('Топ источников: '+w.by_org.slice(0,5).map(o=>`${o.name}: ${o.flow_mean} м³/ч, pH ${o.ph_mean}`).join('; '));
   }
+  // ── дополнение 06.12.2026: всё, чего бот раньше не видел. Каждый блок — только если данные загружены. ──
+  const ru=v=>v==null?'н/д':Number(v).toLocaleString('ru-RU',{maximumFractionDigits:1});
+  const lst=(arr,f,n)=>arr.slice(0,n||8).map(f).join('; ');
+  try{
+    if(typeof _FRESH!=='undefined'&&_FRESH){
+      p.push('\n## Актуальность данных (дата последних сведений по источнику)');
+      p.push(`Дашборд обновлён ${_ruDate(_FRESH.updated)}. `+_FRESH.sources.map(s=>`${s.name}: ${s.kind==='загрузка'?'загружено':'по'} ${_ruDate(s.to)}, ${ru(s.n)} ${s.unit}${s.fresh?'':' (давно не обновлялось)'}`).join('; '));
+    }
+    // срез ещё не считался; движок после расчёта перерисовывает графики и может бросить ошибку Chart.js — срез к этому моменту уже готов
+    if(!window._KD&&typeof _AC!=='undefined'&&_AC&&typeof applyTimeEngine==='function'){ try{ applyTimeEngine(); }catch(_){} }
+    if(window._KD&&typeof _AC!=='undefined'&&_AC){
+      const K=window._KD, top=(arr,names,n)=>{const o=[];for(let i=0;i<arr.length;i++)if(arr[i]>0&&names[i]!=='Не указан')o.push([names[i],arr[i]]);return o.sort((a,b)=>b[1]-a[1]).slice(0,n);};
+      p.push('\n## Обращения — текущий срез на экране (с учётом выбранных пользователем фильтров)');
+      p.push(`В срезе всего: ${ru(K.total)}. В работе, включая просроченные: ${ru(K.s.work.n)}, из них просрочено (срок истёк): ${ru(K.s.late.n)}, повторных: ${ru(K.s.dup.n)}, перенаправленных: ${ru(K.s.fwd.n)}.`);
+      p.push('В работе по регионам: '+top(K.s.work.reg,_AC.regions,20).map(x=>x[0]+' '+ru(x[1])).join(', '));
+      p.push('Просрочено по регионам: '+top(K.s.late.reg,_AC.regions,20).map(x=>x[0]+' '+ru(x[1])).join(', '));
+      p.push('Просрочено по исполнителям: '+top(K.s.late.org,_AC.orgs,8).map(x=>x[0]+' '+ru(x[1])).join('; '));
+      p.push('Повторные по регионам: '+top(K.s.dup.reg,_AC.regions,8).map(x=>x[0]+' '+ru(x[1])).join(', '));
+    }
+    const tz=window._DATA_TAZA;
+    if(tz&&tz.total){
+      p.push('\n## Таза Қазақстан (заявки граждан по благоустройству)');
+      p.push(`Всего заявок: ${ru(tz.total)} (${tz.period_from} → ${tz.period_to}). Исполнено: ${ru(tz.done)} (${tz.done_pct}%), в работе: ${ru(tz.in_work)}, отменено: ${ru(tz.cancelled)}, просрочено: ${ru(tz.overdue)} (${tz.overdue_pct}%). Срок закрытия: медиана ${tz.median_days} дн., среднее ${tz.avg_days} дн.`);
+      if(tz.by_region&&tz.by_region.length) p.push('По регионам (заявок): '+lst(tz.by_region,r=>`${r.name||r.region||r[0]}: ${ru(r.total??r[1])}`,20));
+      if(tz.categories&&tz.categories.length) p.push('Категории: '+lst(tz.categories,c=>`${c.name||c[0]}: ${ru(c.total??c.count??c[1])}`,10));
+    }
+    if(typeof _WR!=='undefined'&&_WR){
+      const N=_WR.nbd, A=N.by_year.all;
+      p.push('\n## Отходы: образование и переработка (НБД СОС, отчётность предприятий)');
+      p.push(`За ${N.years[0]}–${N.years[N.years.length-1]}: образовано ${ru(A.generated)} т, утилизировано ${ru(A.recovered)} т, переработано ${ru(A.recycled)} т, доля утилизации и переработки ${ru(A.rate)}%, предприятий ${ru(A.orgs)}.`);
+      p.push('По годам: '+N.yearly.map(y=>`${y.year}: образовано ${ru(y.generated)} т, доля ${ru(y.rate)}%`).join('; '));
+      p.push('По регионам (образовано т / доля переработки): '+A.regions.filter(r=>r.name!=='Не указан').map(r=>`${r.name}: ${ru(r.generated)} / ${ru(r.rate)}%`).join('; '));
+      p.push('Крупнейшие переработчики: '+lst(A.top_orgs,o=>`${o.name} (${o.region}) — ${ru(o.rr)} т`,8));
+      if(_WR.zhasyl){
+        const Z=_WR.zhasyl, T=Z.total;
+        p.push('\n## Жасыл Даму — вывоз отходов по маршрутным листам (в данных нет периода)');
+        p.push(`Регионов: ${T.regions} из 20. Маршрутных листов ${ru(T.sheets)}, запланировано точек вывоза ${ru(T.plan)}, выполнено ${ru(T.fact)} (${ru(T.pct)}%), сдач отходов ${ru(T.delivered)}, вывезено ${ru(T.weight_t)} т.`);
+        p.push('По регионам (вес т / выполнение %): '+Z.regions.map(r=>`${r.name}: ${r.weight_t?ru(r.weight_t):'вес не указан'} / ${ru(r.pct)}%`).join('; '));
+      }
+    }
+    if(typeof _NL!=='undefined'&&_NL){
+      const S=_NL.storage.by_year.all, B=_NL.burial, D=_NL.discharge, A=_NL.air, W=_NL.water, F=_NL.fire;
+      p.push('\n## Накопление отходов по регионам (НБД СОС, 2023–2025)');
+      p.push(`Записей ${ru(S.records)}, предприятий ${ru(S.orgs)}: образовано ${ru(S.generated)} т, фактический объём на местах хранения ${ru(S.actual)} т, передано ${ru(S.transferred)} т.`);
+      p.push('Образовано по регионам, т: '+S.regions.filter(r=>r.name!=='Не указан').map(r=>`${r.name}: ${ru(r.generated)}`).join('; '));
+      p.push('Крупнейшие предприятия: '+lst(S.top_orgs,o=>`${o.name} — ${ru(o.value)} т`,8)+'. Виды отходов: '+lst(S.types,o=>`${o.name} — ${ru(o.value)} т`,6));
+      p.push('\n## Захоронение отходов (НБД СОС, 2026 год)');
+      p.push(`Записей ${ru(B.records)}, предприятий ${ru(B.orgs)}. Мест с лимитом ${ru(B.with_limit)}, из них захоронено больше лимита — ${ru(B.over_limit)}. Сумма по стране ненадёжна (${ru(B.burial/1e9)} млрд т при лимите ${ru(B.limit/1e9)} млрд т): её дают вскрышные породы рудников Костанайской области, часть значений похожа на накопленный итог. Медианный объём на запись ${ru(B.median_burial)} т.`);
+      p.push('Превышения лимита по регионам (записей): '+B.over_by_region.map(o=>`${o.name}: ${o.value}`).join(', '));
+      p.push('Наибольшие превышения: '+lst(B.over,o=>`${o.org} (${o.region}), ${o.waste}: ${ru(o.burial)} т при лимите ${ru(o.limit)} т, в ${ru(o.times)} раз`,6));
+      p.push('\n## Сбросы сточных вод: лимит и факт (НБД СОС, '+D.period+')');
+      p.push(`Предприятий ${D.orgs}, выпусков ${D.outlets}, веществ ${D.pollutants}. Сброшено ${ru(D.actual_t)} т при лимите ${ru(D.limit_t)} т. Превышений лимита по массе: ${D.over_tons}; по концентрации: ${D.over_conc.length}${D.over_conc.length?` (${D.over_conc.map(o=>`${o.org}, ${o.pollutant}: ${ru(o.actual)} при лимите ${ru(o.limit)}`).join('; ')})`:''}.`);
+      p.push('Вещества (факт т / лимит т): '+lst(D.by_pollutant,o=>`${o.name}: ${ru(o.actual)} / ${ru(o.limit)}`,10));
+      p.push('Предприятия (факт т / лимит т): '+lst(D.by_org,o=>`${o.name}: ${ru(o.actual)} / ${ru(o.limit)}`,12));
+      p.push('\n## Автоматический мониторинг выбросов — новая витрина НБД СОС');
+      p.push(`Воздух: ${A.orgs} предприятий, ${A.sources} источников, данные ${A.period[0]} → ${A.period[1]}; новые месяцы после прежней витрины: ${A.new_months.join(', ')}. Её «объём выброса» — это среднее значение (г/с) × число замеров за месяц, то есть сумма показаний, а не масса; складывать по предприятиям и называть тоннами нельзя. Числа превышений ПДК в ней нет — превышения известны только по ${A.old_last}. Аномальных значений ${A.anomalies_n}.`);
+      p.push('Аномалии: '+lst(A.anomalies,o=>`${o.org}, ${o.substance}, ${o.month}: ${o.kind==='скачок'?'в '+ru(o.times)+' раз выше обычного':'отрицательное значение'}`,6));
+      p.push('Новые предприятия в мониторинге: '+A.new_orgs.join('; '));
+      p.push(`Вода (новая витрина): ${W.rows} строк, ${W.orgs} предприятий, до ${W.period[1]}; pH в норме в ${W.ph_in_norm} из ${W.ph_filled} значений, ноль или отрицательное — в ${W.ph_zero_or_negative} (вероятно, неисправные датчики). Факелы: объём газа по месяцам — ${F.by_month.slice(-4).map(x=>x.m+': '+ru(x.value)).join(', ')} (скачок в последних месяцах не подтверждён).`);
+    }
+    const N5=window._NBD_2025;
+    if(N5&&N5.air){
+      const blk=(name,e)=>{ if(!e||!e.top_orgs) return;
+        const m=e.top_regions.reduce((s,r)=>s+(r.measurements||0),0), x=e.top_regions.reduce((s,r)=>s+(r.exceed||0),0);
+        p.push(`${name}: замеров ${ru(m)}, из них с превышением норматива ${ru(x)} (${m?ru(x/m*100):'н/д'}%).`);
+        p.push('  Регионы (замеров / превышений): '+lst(e.top_regions,r=>`${r.name}: ${ru(r.measurements)} / ${ru(r.exceed)}`,10));
+        p.push('  Предприятия (замеров / превышений): '+lst(e.top_orgs,r=>`${r.short||r.name} (${r.region}): ${ru(r.measurements)} / ${ru(r.exceed)}`,10));
+        p.push('  Вещества (замеров / превышений): '+lst(e.top_substances,r=>`${r.name}: ${ru(r.measurements)} / ${ru(r.exceed)}`,8));
+      };
+      p.push('\n## Автоматический мониторинг выбросов — превышения нормативов (НБД СОС, прежняя витрина)');
+      blk('Воздух',N5.air); blk('Сточные воды',N5.water); blk('Факелы',N5.fire);
+    }
+    const em=_DATA&&_DATA.summary&&_DATA.summary.emergency;
+    if(em) p.push(`\n## Сверхнормативные (аварийные) выбросы (НБД СОС)\nИнцидентов всего ${ru(em.total)}, закрыто ${ru(em.closed)}. С начала ${em.cur_year} года: ${ru(em.cur_ytd)}, за тот же период прошлого года: ${ru(em.prev_ytd)} (изменение ${em.delta_ytd>0?'+':''}${ru(em.delta_ytd)}).`);
+    const nb=N5&&N5.metadata;
+    if(nb) p.push(`\n## Прежняя витрина автоматического мониторинга (с числом замеров и превышений)\nВоздух: ${ru(nb.air.rows)} замеров, период ${nb.air.period}. Вода: ${ru(nb.water.rows)} замеров, ${nb.water.period}. Факелы: ${ru(nb.fire.rows)} замеров, ${nb.fire.period}.`);
+  }catch(e){ p.push('\n(часть данных не загрузилась: '+e.message+')'); }
   return p.join('\n');
 }
 
@@ -12376,14 +12620,20 @@ async function sendAIMsg(){
 - Незаконные рубки: 316 случаев (257.6 га) из 24 685 зафиксированных рубок.
 
 Обращения граждан:
-- eObr (e.gov.kz) — основной канал: 398 641 обращение с 23.07.2021 по 20.11.2026. 98% исполнено.
+- eObr (e.gov.kz) — основной канал: 403 387 обращений с 23.07.2021 по 01.12.2026. 98% исполнено.
 - iKomek (109) — контакт-центр: 104 333 звонка по экологии и благоустройству (по 19.11.2026).
 - Таза Қазақстан — 63 690 заявок по благоустройству (по 19.11.2026), выполнено 92,8%.
-- Отходы (НБД СОС, отчётность предприятий 2021–2025): образовано 9,7 млн т, утилизировано и переработано 10,7%.
-- Жасыл Даму — вывоз отходов по маршрутным листам: 125 073 т, выполнение плана вывоза 87,2% (15 регионов, период в данных не указан).
+- Отходы, Жасыл Даму, накопление и захоронение отходов, сбросы сточных вод — точные числа см. ниже в «АКТУАЛЬНЫХ ДАННЫХ».
 - Просрочка = нарушение 30-дневного срока ответа по закону РК.
 
 ФОРМАТ: Структурируй ответ — сначала суть, потом цифры, потом рекомендация. Длина 100–350 слов. Используй **жирный** для ключевых цифр.
+
+ПРАВИЛА РАБОТЫ С ДАННЫМИ:
+- Любое число бери только из блока «АКТУАЛЬНЫЕ ДАННЫЕ ДАШБОРДА» ниже. Если нужного числа там нет — так и скажи, не оценивай и не придумывай.
+- Называй источник и период (или дату загрузки) у каждого ключевого числа. Если источник помечен «давно не обновлялось» — предупреди об этом.
+- Раздел «текущий срез на экране» отражает фильтры пользователя; если вопрос про то, что он видит, отвечай по нему.
+- Не складывай показатели разных источников (обращения, звонки iKomek, заявки Таза — разные единицы).
+- Не называй причин и виновных, если их нет в данных; оговорки о качестве данных из блока ниже передавай пользователю.
 
 АКТУАЛЬНЫЕ ДАННЫЕ ДАШБОРДА:
 ${buildAICtx()}`;

@@ -29,6 +29,18 @@ src = [
     {"name": "НБД СОС — сточные воды", "to": mon(nbd["water"]["period"]), "n": nbd["water"]["rows"], "unit": "замеров"},
     {"name": "НБД СОС — факелы", "to": mon(nbd["fire"]["period"]), "n": nbd["fire"]["rows"], "unit": "замеров"},
 ]
+try:                                                # новые витрины НБД СОС (*_local), если собраны
+    nl = load("nbd_local.json")
+    src[5:5] = [
+        {"name": "НБД СОС — накопление отходов по регионам", "to": nl["storage"]["loaded"], "n": nl["storage"]["by_year"]["all"]["records"], "unit": "записей", "kind": "загрузка", "note": "годы 2023–2025"},
+        {"name": "НБД СОС — захоронение отходов", "to": nl["burial"]["loaded"], "n": nl["burial"]["records"], "unit": "записей", "kind": "загрузка", "note": "2026 год"},
+        {"name": "НБД СОС — сбросы сточных вод", "to": nl["discharge"]["loaded"], "n": nl["discharge"]["rows"], "unit": "строк", "kind": "загрузка", "note": nl["discharge"]["period"]},
+    ]
+    for s in src:
+        if s["name"] == "НБД СОС — воздух":
+            s["note"] = f"превышения — по {s['to'][5:7]}.{s['to'][:4]}; данные о работе источников — по {nl['air']['period'][1][5:7]}.{nl['air']['period'][1][:4]}"
+except FileNotFoundError:
+    pass
 today = date.today()
 for s in src:
     t = s["to"] if len(s["to"]) == 10 else s["to"] + "-28"
