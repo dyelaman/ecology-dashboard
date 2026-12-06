@@ -44,6 +44,10 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;backgrou
 .wr-tbl{width:100%;border-collapse:collapse;font-size:11px}.wr-tbl th{text-align:left;font-size:10px;color:var(--text3);font-weight:600;padding:6px 8px;border-bottom:1px solid var(--border2)}
 .wr-tbl td{padding:5px 8px;border-bottom:0.5px solid var(--border)}.wr-tbl .n{text-align:right;font-variant-numeric:tabular-nums}
 .wr-list .nbd-list-row{cursor:default}
+#kdOrgList .nbd-list-row{grid-template-columns:minmax(0,2.2fr) 1fr 64px}
+.kpi.kd-click{cursor:pointer;transition:box-shadow .15s}.kpi.kd-click:hover{box-shadow:0 2px 10px rgba(0,0,0,.08)}
+.kpi.kd-click.kd-on{background:#f0fdf4;box-shadow:inset 0 0 0 1px var(--green)}
+.kpi.kd-click .kd-more{font-size:9px;color:var(--text3);margin-top:3px}.kpi.kd-click:hover .kd-more,.kpi.kd-click.kd-on .kd-more{color:var(--green)}
 .tl{display:flex;align-items:center;gap:14px;padding:14px 18px;border-radius:var(--radius-lg);margin-bottom:14px;border-left:4px solid}
 .tl-g{background:#f0fdf4;border-color:#16a34a}.tl-y{background:#fffbeb;border-color:#d97706}.tl-r{background:#fef2f2;border-color:#dc2626}
 .tl-dot{width:16px;height:16px;border-radius:50%;flex-shrink:0}
@@ -894,6 +898,22 @@ input[type=file]{display:none}
     <span id="kpiPek" style="display:none"></span>
     <span id="kpiEmerg" style="display:none"></span>
     <span id="kpiEmergSub" style="display:none"></span>
+  </div>
+  <!-- Раскрытие карточки: что стоит за числом. Открывается кликом по «В работе», «Просрочено»,
+       «Повторные», «Перенаправленные»; учитывает все текущие фильтры (данные — из applyTimeEngine). -->
+  <div class="card" id="kdPanel" style="display:none;padding:14px;margin-bottom:14px;border-left:3px solid var(--green)">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px">
+      <div class="card-title" style="margin:0;font-size:13px"><span id="kdTitle"></span> <span id="kdSub" style="font-size:10px;color:var(--text3);font-weight:400"></span></div>
+      <button class="fbar-reset" style="margin:0" onclick="_kdOpen(null)">✕ Закрыть</button>
+    </div>
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(340px,1fr));gap:14px;margin-bottom:14px">
+      <div><div class="card-title">Количество обращений по регионам <span style="font-size:9px;color:var(--text3);font-weight:400">шт. · доля от итога карточки</span></div><div id="kdRegList" class="region-list-scroll wr-list" style="max-height:300px"></div></div>
+      <div><div class="card-title">Исполнители <span style="font-size:9px;color:var(--text3);font-weight:400">шт.</span></div><div id="kdOrgList" class="region-list-scroll wr-list" style="max-height:300px"></div></div>
+    </div>
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(340px,1fr));gap:14px">
+      <div><div class="card-title">Категории <span style="font-size:9px;color:var(--text3);font-weight:400">шт.</span></div><div id="kdCatList" class="region-list-scroll wr-list" style="max-height:240px"></div></div>
+      <div><div class="card-title">По месяцам подачи <span style="font-size:9px;color:var(--text3);font-weight:400">шт.</span></div><div class="rc-host" style="height:240px"><canvas id="kdMonthChart"></canvas></div></div>
+    </div>
   </div>
 
 
@@ -8717,6 +8737,11 @@ function applyTimeEngine(){
   const issTot=new Int32Array(_AC.issues.length), subTot=new Int32Array(_AC.subs.length), orgTot=new Int32Array(_AC.orgs.length);
   const dayCnt=new Map(), dayLate=new Map(), ymMap=new Map(), yrMap=new Map();
   let total=0,closed=0,inwork=0,overdue=0,dup=0,fwd=0;
+  // Раскрытие карточек (В работе / Просрочено / Повторные / Перенаправленные): те же строки, что в KPI,
+  // разложенные по регионам, исполнителям, категориям и месяцам. Считается в этом же проходе.
+  const _kdMk=()=>({n:0,reg:new Int32Array(_AC.regions.length),org:new Int32Array(_AC.orgs.length),cat:new Int32Array(_AC.cats.length),ym:new Map()});
+  const kdS={work:_kdMk(),late:_kdMk(),dup:_kdMk(),fwd:_kdMk()};
+  const _kdAdd=(s,rr,og,cc,ymk)=>{s.n++;s.reg[rr]++;s.org[og]++;s.cat[cc]++;s.ym.set(ymk,(s.ym.get(ymk)||0)+1);};
   // Районный разрез (region+raion): аккумулятор по КОНФИГОВОМУ имени района (Map).
   const _raion = (typeof _raionActive==='function' && _raionActive());
   const distMap = _raion ? new Map() : null;   // canon → {t, l}
@@ -8761,6 +8786,11 @@ function applyTimeEngine(){
     regTot[rr]++; if(isLate)regLate[rr]++; if(isClosed)regClosed[rr]++;
     if(_raion){ const dn=_distName(i); let e=distMap.get(dn); if(!e){e={t:0,l:0};distMap.set(dn,e);} e.t++; if(isLate)e.l++; }
     catTot[cc]++; typTot[tt]++; issTot[ii]++; subTot[su]++; orgTot[og]++;
+    { const k=yy*100+mm;
+      if(!isClosed) _kdAdd(kdS.work,rr,og,cc,k);
+      if(isOverdue) _kdAdd(kdS.late,rr,og,cc,k);
+      if(fl&1) _kdAdd(kdS.dup,rr,og,cc,k);
+      if(fl&2) _kdAdd(kdS.fwd,rr,og,cc,k); }
     dayCnt.set(ymd,(dayCnt.get(ymd)||0)+1);
     if(isLate) dayLate.set(ymd,(dayLate.get(ymd)||0)+1);
     const ymk=yy*100+mm;
@@ -8768,6 +8798,7 @@ function applyTimeEngine(){
     let yr=yrMap.get(yy); if(!yr){yr={t:0,l:0};yrMap.set(yy,yr);} yr.t++; if(isLate)yr.l++;
   }
 
+  window._KD={total,s:kdS}; if(typeof _kdRender==='function') _kdRender();
   const ru=v=>v.toLocaleString('ru-RU');
   const setEl=(id,v)=>{const e=document.getElementById(id);if(e)e.textContent=v;};
   setEl('kpiEco',ru(total));
@@ -9513,6 +9544,71 @@ function _nbdResetFilters(keepEnv){
   nbdFilters.onlyExceed = false;
   if(!keepEnv) nbdFilters.env = 'air';
 }
+
+// ── Раскрытие карточек главной: «В работе», «Просрочено», «Повторные», «Перенаправленные» ───────────────
+// Срезы считает applyTimeEngine (window._KD) в том же проходе, что и сами карточки, поэтому панель всегда
+// совпадает с числом на карточке и с текущими фильтрами.
+const _KD_DEF={
+  work:{id:'kpiWork',  name:'В работе', col:'#0891B2', hint:'обращения, по которым ещё нет ответа (включая просроченные)'},
+  late:{id:'kpiLate',  name:'Просрочено', col:'#dc2626', hint:'в работе, срок ответа истёк'},
+  dup: {id:'kpiDup',   name:'Повторные обращения', col:'#d97706', hint:'отмечены в источнике как повторные'},
+  fwd: {id:'kpiFwdTotal', name:'Перенаправленные обращения', col:'#7c3aed', hint:'переданы другому органу'},
+};
+let _kdKey=null, _kdChart=null;
+function _kdOpen(key){
+  _kdKey = (key && _kdKey!==key) ? key : null;
+  if(_kdKey && !window._KD && typeof applyTimeEngine==='function') applyTimeEngine();
+  _kdRender();
+  if(_kdKey) document.getElementById('kdPanel').scrollIntoView({behavior:'smooth',block:'nearest'});
+}
+function _kdBars(elId, pairs, col, sub){
+  const el=document.getElementById(elId); if(!el) return;
+  if(!pairs.length){ el.innerHTML='<div style="color:var(--text3);font-size:11px;padding:10px">Нет обращений по текущим фильтрам</div>'; return; }
+  const max=pairs[0][1]||1;
+  el.innerHTML=pairs.map(([name,val,extra])=>{
+    const nm=_esc(name||'—');
+    return `<div class="nbd-list-row"><span class="nbd-list-name" title="${nm.replace(/"/g,'&quot;')}">${nm}</span>
+      <div class="nbd-list-bar-wrap"><div class="nbd-list-bar" style="width:${Math.max(1,val/max*100)}%;background:${col}"></div></div>
+      <span class="nbd-list-value">${val.toLocaleString('ru-RU')}${extra!=null?` <span style="color:#9ca3af;font-weight:400;font-size:10px">${extra}</span>`:''}</span></div>`;
+  }).join('');
+}
+function _kdRender(){
+  for(const [k,d] of Object.entries(_KD_DEF)){
+    const card=document.getElementById(d.id)?.closest('.kpi'); if(card) card.classList.toggle('kd-on', k===_kdKey);
+  }
+  const panel=document.getElementById('kdPanel'); if(!panel) return;
+  if(!_kdKey || !window._KD || !_AC){ panel.style.display='none'; return; }
+  const d=_KD_DEF[_kdKey], s=window._KD.s[_kdKey];
+  panel.style.display=''; panel.style.borderLeftColor=d.col;
+  document.getElementById('kdTitle').textContent=`${d.name}: ${s.n.toLocaleString('ru-RU')}`;
+  document.getElementById('kdSub').textContent=`· ${d.hint} · с учётом выбранных фильтров`;
+  const top=(arr,names,lim)=>{ const out=[]; for(let i=0;i<arr.length;i++) if(arr[i]>0) out.push([names[i],arr[i]]); out.sort((a,b)=>b[1]-a[1]); return lim?out.slice(0,lim):out; };
+  // доля среза в общем числе обращений региона — берётся из того же прохода (сумма по work+закрытым недоступна здесь,
+  // поэтому доля считается к итогу среза по стране)
+  const regs=top(s.reg,_AC.regions).filter(r=>r[0]!=='Не указан').map(([n,v])=>[n,v,(s.n?(v/s.n*100).toFixed(1).replace('.',','):'0')+' %']);
+  _kdBars('kdRegList',regs,d.col);
+  const shortOrg=n=>String(n||'').replace(/Республиканское государственное учреждение/i,'РГУ').replace(/Коммунальное государственное учреждение/i,'КГУ')
+    .replace(/Государственное учреждение/i,'ГУ').replace(/Некоммерческое акционерное общество/i,'НАО').replace(/Акционерное общество/i,'АО')
+    .replace(/Товарищество с ограниченной ответственностью/i,'ТОО').replace(/Республики Казахстан/gi,'РК').replace(/["«»]/g,'').replace(/\s+/g,' ').trim();
+  _kdBars('kdOrgList',top(s.org,_AC.orgs,15).map(([n,v])=>[shortOrg(n),v]),d.col);
+  _kdBars('kdCatList',top(s.cat,_AC.cats,12),d.col);
+  const cv=document.getElementById('kdMonthChart');
+  if(cv && typeof Chart!=='undefined'){
+    const ym=[...s.ym.entries()].sort((a,b)=>a[0]-b[0]).slice(-24);
+    if(_kdChart) _kdChart.destroy();
+    _kdChart=new Chart(cv,{type:'bar',data:{labels:ym.map(([k])=>String(k%100).padStart(2,'0')+'.'+String((k/100)|0).slice(2)),datasets:[{label:d.name,data:ym.map(x=>x[1]),backgroundColor:d.col,borderRadius:3}]},
+      options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false},datalabels:{display:false},tooltip:{callbacks:{label:c=>`${c.parsed.y.toLocaleString('ru-RU')} обращений`}}},
+        scales:{y:{ticks:{font:{size:10}},beginAtZero:true},x:{ticks:{font:{size:9},maxRotation:0,autoSkip:true},grid:{display:false}}}}});
+  }
+}
+(function(){
+  for(const [k,d] of Object.entries(_KD_DEF)){
+    const card=document.getElementById(d.id)?.closest('.kpi'); if(!card) continue;
+    card.classList.add('kd-click'); card.setAttribute('title','Нажмите, чтобы раскрыть: регионы, исполнители, категории');
+    card.addEventListener('click',()=>_kdOpen(k));
+    const more=document.createElement('div'); more.className='kd-more'; more.textContent='подробнее ▾'; card.appendChild(more);
+  }
+})();
 
 // ── Отходы: НБД СОС (образование и переработка) + Жасыл Даму (вывоз по маршрутным листам) ──────────────
 // Источник: data/waste_regions.json (scripts/process_waste.py). Загружается при первом открытии вкладки НБД СОС.
