@@ -677,6 +677,13 @@ tr:hover td{background:var(--surface2)}
 .btn-news:hover{opacity:.85}
 input[type=file]{display:none}
 @media(max-width:900px){.map-layout{grid-template-columns:1fr;height:auto}.map-right{max-height:500px}}
+/* Карты: своя подложка, без подписей сторонних сервисов */
+.leaflet-container{background:#eef0f2}
+.leaflet-control-attribution{display:none!important}
+/* края снимка плавно уходят в фон карты — без прямоугольной рамки */
+.kz-basemap{-webkit-mask-image:linear-gradient(to right,transparent,#000 7%,#000 93%,transparent),linear-gradient(to bottom,transparent,#000 9%,#000 91%,transparent);-webkit-mask-composite:source-in;mask-image:linear-gradient(to right,transparent,#000 7%,#000 93%,transparent),linear-gradient(to bottom,transparent,#000 9%,#000 91%,transparent);mask-composite:intersect}
+.dist-back{background:#fff;border:1px solid rgba(0,0,0,.18);border-radius:16px;padding:5px 12px;font-size:11px;font-weight:600;color:#14532d;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.12);font-family:inherit}
+.dist-back:hover{border-color:#16a34a}
 /* ── AI ASSISTANT ── */
 /* «Спросить ИИ» над выделенным текстом */
 #askAiPop{position:absolute;z-index:9500;display:none;align-items:center;gap:6px;background:var(--green);color:#fff;border:none;border-radius:18px;padding:6px 13px;font-size:12px;font-weight:600;font-family:inherit;cursor:pointer;box-shadow:0 4px 16px rgba(22,163,74,.4);white-space:nowrap;animation:askAiIn .12s ease-out}
@@ -3629,13 +3636,13 @@ function _mapView(defCenter, defZoom){
   return (_CFG.scope === 'region') ? [_CFG.map_center, _CFG.map_zoom] : [defCenter, defZoom];
 }
 
-// Подложка всех карт — Esri World Light Gray Canvas. CARTO basemaps без ключа
-// с 2026-10 отдаёт вместо тайлов заглушку «API KEY REQUIRED».
-// Нативные тайлы есть до z16, глубже Leaflet растягивает z16 (maxNativeZoom).
-const ESRI_GRAY_URL = 'https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Base/MapServer/tile/{z}/{y}/{x}';
-const ESRI_ATTR = 'Powered by <a href="https://www.esri.com" target="_blank" rel="noopener">Esri</a> | Esri, HERE, Garmin, &copy; OpenStreetMap contributors, GIS user community';
+// Подложка всех карт — собственная: снимок NASA Blue Marble (общественное достояние), перепроецированный
+// в Web Mercator и осветлённый (public/basemap_kz.jpg, scripts/build_geo.py). Внешние картографические сервисы
+// не используются, поэтому на картах нет подписей поставщиков. Рамка снимка — вся страна с запасом.
+const BASEMAP_URL = './basemap_kz.jpg';
+const BASEMAP_BOUNDS = [[40.3, 46.2], [55.75, 87.69]];
 function _baseTiles(opts){
-  return L.tileLayer(ESRI_GRAY_URL, Object.assign({maxNativeZoom:16, maxZoom:19, attribution:ESRI_ATTR}, opts||{}));
+  return L.imageOverlay(BASEMAP_URL, BASEMAP_BOUNDS, {opacity: 1, interactive: false, className: 'kz-basemap'});
 }
 
 // fitBounds по закэшированному размеру карты: если контейнер на момент создания
@@ -5241,8 +5248,8 @@ function _initTazaMap(){
   if(_tzMapInitPromise) return _tzMapInitPromise;
   _tzMapInitPromise = (async ()=>{
     const el = document.getElementById('mapTaza'); if(!el) return;
-    _tzMap = L.map('mapTaza', {zoomControl:true, preferCanvas:true, attributionControl:true}).setView(..._mapView([48.5, 67.5], 5));
-    _baseTiles({attribution: KZ_FLAG+'Таза Казахстан · '+ESRI_ATTR}).addTo(_tzMap);
+    _tzMap = L.map('mapTaza', {zoomControl:true, preferCanvas:true, attributionControl:false}).setView(..._mapView([48.5, 67.5], 5));
+    _baseTiles().addTo(_tzMap);
     _tzCanvas = L.canvas({padding:0.4});
     if(!_tzGeoData){
       try { const r = await fetch('./border_regions.geojson'); _tzGeoData = await r.json(); } catch(e){ _tzGeoData = null; }
@@ -6491,7 +6498,6 @@ function initKgsMap2(){
   // — только для этой карты. Точки — в отдельном pane поверх хороплета.
   _baseTiles({opacity:0.55}).addTo(_kgsMap);
   _kgsMap.createPane('kgsPoints'); _kgsMap.getPane('kgsPoints').style.zIndex = 650;
-  L.control.attribution({prefix: KZ_FLAG+'КГС'}).addTo(_kgsMap);
   const loadGeo = window._tzGeoData ? Promise.resolve(window._tzGeoData)
     : fetch('./border_regions.geojson').then(r=>r.json()).then(j=>{window._tzGeoData=j;return j;});
   loadGeo.then(geo=>{
@@ -8852,6 +8858,8 @@ function applyTimeEngine(){
   // разложенные по регионам, исполнителям, категориям и месяцам. Считается в этом же проходе.
   const _kdMk=()=>({n:0,reg:new Int32Array(_AC.regions.length),org:new Int32Array(_AC.orgs.length),cat:new Int32Array(_AC.cats.length),ym:new Map()});
   const kdS={work:_kdMk(),late:_kdMk(),dup:_kdMk(),fwd:_kdMk()};
+  // обращения по районам для карты: ключ = индекс региона × 1000 + индекс района (appeals_raion.json)
+  const _dIdx = window._DIDX || null, dAcc = _dIdx ? new Map() : null;
   const _kdAdd=(s,rr,og,cc,ymk)=>{s.n++;s.reg[rr]++;s.org[og]++;s.cat[cc]++;s.ym.set(ymk,(s.ym.get(ymk)||0)+1);};
   // Районный разрез (region+raion): аккумулятор по КОНФИГОВОМУ имени района (Map).
   const _raion = (typeof _raionActive==='function' && _raionActive());
@@ -8897,6 +8905,7 @@ function applyTimeEngine(){
     regTot[rr]++; if(isLate)regLate[rr]++; if(isClosed)regClosed[rr]++;
     if(_raion){ const dn=_distName(i); let e=distMap.get(dn); if(!e){e={t:0,l:0};distMap.set(dn,e);} e.t++; if(isLate)e.l++; }
     catTot[cc]++; typTot[tt]++; issTot[ii]++; subTot[su]++; orgTot[og]++;
+    if(dAcc){ const dk=rr*1000+_dIdx[i]; dAcc.set(dk,(dAcc.get(dk)||0)+1); }
     { const k=yy*100+mm;
       if(!isClosed) _kdAdd(kdS.work,rr,og,cc,k);
       if(isOverdue) _kdAdd(kdS.late,rr,og,cc,k);
@@ -8910,6 +8919,7 @@ function applyTimeEngine(){
   }
 
   window._KD={total,s:kdS}; if(typeof _kdRender==='function') _kdRender();
+  window._DCNT=dAcc; if(typeof _distRender==='function'){ try{ _distRender(); }catch(_){} }
   const ru=v=>v.toLocaleString('ru-RU');
   const setEl=(id,v)=>{const e=document.getElementById(id);if(e)e.textContent=v;};
   setEl('kpiEco',ru(total));
@@ -9458,7 +9468,6 @@ function initMainMap(){
   const _rc=ACTIVE_REGION&&REGION_CENTERS[ACTIVE_REGION];
   mapMainInst=L.map('mapMain',{zoomControl:true,scrollWheelZoom:true,attributionControl:false}).setView(_rc?[_rc[0],_rc[1]]:_mapView([48.0,66.0],4)[0], _rc?_rc[2]:_mapView([48.0,66.0],4)[1]);
   _baseTiles({opacity:ACTIVE_REGION?1.0:0.45}).addTo(mapMainInst);
-  L.control.attribution({prefix: KZ_FLAG+'Таза Казахстан'}).addTo(mapMainInst);
   const maxVal=Math.max(...Object.values(REAL_ECO).map(d=>d.total),1);
   fetch(KAZ_GEO_URL)
     .then(r=>{if(!r.ok)throw new Error(r.status);return r.json();})
@@ -9654,6 +9663,57 @@ function _nbdResetFilters(keepEnv){
   nbdFilters.region = null; nbdFilters.substance = null; nbdFilters.org = null;
   nbdFilters.onlyExceed = false;
   if(!keepEnv) nbdFilters.env = 'air';
+}
+
+// ── Районы на главной карте: при выборе региона (клик по карте или фильтр «Регион») поверх него рисуются
+//    границы районов с заливкой по числу обращений. Границы — public/districts.geojson (scripts/build_geo.py),
+//    счёт — applyTimeEngine (window._DCNT), поэтому учитываются все фильтры. ──
+let _DGEO=null, _DNAMES=null, _distLayer=null, _distLoading=false, _distKey='', _distBack=null;
+function _distEnsure(){
+  if((_DGEO && window._DIDX) || _distLoading) return;
+  _distLoading = true;
+  Promise.all([fetch('./districts.geojson').then(r=>r.ok?r.json():null), fetch('./data/appeals_raion.json').then(r=>r.ok?r.json():null)])
+    .then(([g,ra])=>{ if(!g||!ra||!ra.idx) return; _DGEO=g; _DNAMES=ra.districts; window._DIDX=ra.idx; try{ applyTimeEngine(); }catch(_){} })
+    .catch(()=>{}).finally(()=>{ _distLoading=false; });
+}
+function _distClear(){
+  if(typeof _mSel==='undefined' || !_mSel.gReg) return;
+  [..._mSel.gReg].forEach(v=>{ try{ _mToggle('gReg', v); }catch(_){} });
+  try{ onGlobalFilter(); }catch(_){}
+}
+function _distRender(){
+  if(typeof mapMainInst==='undefined' || !mapMainInst || (typeof _CFG!=='undefined' && _CFG.scope==='region')) return;
+  const sel = (typeof _mSel!=='undefined' && _mSel.gReg) ? [..._mSel.gReg] : [];
+  if(!sel.length){
+    if(_distLayer){ mapMainInst.removeLayer(_distLayer); _distLayer=null; }
+    if(_distBack){ mapMainInst.removeControl(_distBack); _distBack=null; }
+    if(_distKey && geoLayerMain){ try{ mapMainInst.fitBounds(geoLayerMain.getBounds(),{padding:[8,8]}); }catch(_){} }
+    _distKey=''; return;
+  }
+  if(!_DGEO || !window._DIDX){ _distEnsure(); return; }
+  const cnt = window._DCNT || new Map();
+  const feats = _DGEO.features.filter(f=>sel.includes(f.properties.region));
+  if(!feats.length) return;
+  const vals = new Map();
+  feats.forEach(f=>{ const ri=_AC.regions.indexOf(f.properties.region); let s=0;
+    for(const k of f.properties.keys){ const di=_DNAMES.indexOf(k); if(di>=0) s+=cnt.get(ri*1000+di)||0; } vals.set(f,s); });
+  const max = Math.max(1, ...vals.values());
+  if(_distLayer) mapMainInst.removeLayer(_distLayer);
+  _distLayer = L.geoJSON({type:'FeatureCollection',features:feats},{
+    style:f=>({fillColor:choroplethColor(vals.get(f),max), weight:1.2, color:'#ffffff', fillOpacity:.9, opacity:1}),
+    onEachFeature:(f,l)=>{
+      const v=vals.get(f);
+      l.bindTooltip(`<b style="font-size:12px">${f.properties.name}</b><br><span style="font-size:10px;color:#6b7280">${f.properties.region}</span><br><span style="font-size:11px">${v?v.toLocaleString('ru-RU')+' обращений':'обращений с этим районом нет'}</span>`,{sticky:true,maxWidth:240});
+      l.on({mouseover:e=>{ e.target.setStyle({weight:2.5,color:'#16A34A'}); e.target.bringToFront(); }, mouseout:e=>{ if(_distLayer) _distLayer.resetStyle(e.target); }});
+    }}).addTo(mapMainInst);
+  if(!_distBack){
+    _distBack = L.control({position:'topright'});
+    _distBack.onAdd = ()=>{ const b=L.DomUtil.create('button','dist-back'); b.type='button'; b.textContent='← Вся страна'; b.title='Снять выбор региона';
+      L.DomEvent.disableClickPropagation(b); b.onclick=_distClear; return b; };
+    _distBack.addTo(mapMainInst);
+  }
+  const key = sel.slice().sort().join('|');
+  if(key!==_distKey){ _distKey=key; try{ mapMainInst.fitBounds(_distLayer.getBounds(),{padding:[16,16]}); }catch(_){} }
 }
 
 // ── Раскрытие карточек главной: «В работе», «Просрочено», «Повторные», «Перенаправленные» ───────────────
@@ -11152,7 +11212,6 @@ function initNbdMap(){
   if(mapNbdInst||!document.getElementById('mapNbd')) return;
   mapNbdInst=L.map('mapNbd',{zoomControl:true,scrollWheelZoom:true,attributionControl:false}).setView(..._mapView([48.5, 67.5], 5));
   _baseTiles({opacity:0.6}).addTo(mapNbdInst);
-  L.control.attribution({prefix: KZ_FLAG+'НБД СОС'}).addTo(mapNbdInst);
 
   // Слой границ регионов (на самом нижнем уровне, под маркерами ПЭК)
   // Переиспользуем кэшированный GeoJSON если он уже загружен Тазой
@@ -11231,7 +11290,6 @@ function initKgsMap(){
   if(mapKgsInst||!document.getElementById('mapKgs')) return;
   mapKgsInst=L.map('mapKgs',{zoomControl:true,scrollWheelZoom:true,attributionControl:false}).setView(..._mapView([48.0,66.0],4));
   _baseTiles({opacity:0.45}).addTo(mapKgsInst);
-  L.control.attribution({prefix: KZ_FLAG+'КГС'}).addTo(mapKgsInst);
   kgsMapWaste=L.layerGroup().addTo(mapKgsInst);
   kgsMapLand=L.layerGroup().addTo(mapKgsInst);
   kgsMapNedra=L.layerGroup().addTo(mapKgsInst);
@@ -11424,7 +11482,6 @@ function initLeafletMap(){
   mapInit=true;
   mapLeaflet = L.map('mapLeaflet',{zoomControl:true,attributionControl:false}).setView(..._mapView([48.0,66.0],5));
   _baseTiles({maxZoom:12}).addTo(mapLeaflet);
-  L.control.attribution({prefix: KZ_FLAG+'Таза Казахстан'}).addTo(mapLeaflet);
 
   // Стиль для подписей пузырьков
   const style = document.createElement('style');
@@ -13654,10 +13711,8 @@ async function initCorrelation(){
   const tile = ()=>_baseTiles({opacity:0.6});
 
   _corrMapL = L.map('corrMapEmissions',{zoomControl:true,scrollWheelZoom:true,attributionControl:false}).setView(..._mapView([48.5,67.5],4));
-  L.control.attribution({prefix: KZ_FLAG+'Таза Казахстан'}).addTo(_corrMapL);
   tile().addTo(_corrMapL);
   _corrMapR = L.map('corrMapComplaints',{zoomControl:true,scrollWheelZoom:true,attributionControl:false}).setView(..._mapView([48.5,67.5],4));
-  L.control.attribution({prefix: KZ_FLAG+'Таза Казахстан'}).addTo(_corrMapR);
   tile().addTo(_corrMapR);
 
   // Sync zoom/pan
