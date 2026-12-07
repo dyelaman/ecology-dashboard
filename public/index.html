@@ -1,6 +1,10 @@
 <!DOCTYPE html>
 <html lang="ru">
 <head>
+<link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin>
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="preload" href="./data/appeals_compact.json" as="fetch" crossorigin="anonymous">
+<link rel="preload" href="./data/summary.json" as="fetch" crossorigin="anonymous">
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Экологический мониторинг — МЭПР РК</title>
@@ -678,10 +682,11 @@ tr:hover td{background:var(--surface2)}
 input[type=file]{display:none}
 @media(max-width:900px){.map-layout{grid-template-columns:1fr;height:auto}.map-right{max-height:500px}}
 /* Карты: своя подложка, без подписей сторонних сервисов */
-.leaflet-container{background:#eef0f2}
+.leaflet-container{background:#e8eae4}
 .leaflet-control-attribution{display:none!important}
-/* края снимка плавно уходят в фон карты — без прямоугольной рамки */
-.kz-basemap{-webkit-mask-image:linear-gradient(to right,transparent,#000 7%,#000 93%,transparent),linear-gradient(to bottom,transparent,#000 9%,#000 91%,transparent);-webkit-mask-composite:source-in;mask-image:linear-gradient(to right,transparent,#000 7%,#000 93%,transparent),linear-gradient(to bottom,transparent,#000 9%,#000 91%,transparent);mask-composite:intersect}
+/* у снимка только узкая мягкая кромка, без рамки; рамку фокуса браузера у регионов и районов убираем */
+.kz-basemap{-webkit-mask-image:linear-gradient(to right,transparent,#000 3%,#000 97%,transparent),linear-gradient(to bottom,transparent,#000 4%,#000 96%,transparent);-webkit-mask-composite:source-in;mask-image:linear-gradient(to right,transparent,#000 3%,#000 97%,transparent),linear-gradient(to bottom,transparent,#000 4%,#000 96%,transparent);mask-composite:intersect}
+.leaflet-container path.leaflet-interactive:focus,.leaflet-container .leaflet-interactive:focus{outline:none}
 .dist-back{background:#fff;border:1px solid rgba(0,0,0,.18);border-radius:16px;padding:5px 12px;font-size:11px;font-weight:600;color:#14532d;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.12);font-family:inherit}
 .dist-back:hover{border-color:#16a34a}
 /* ── AI ASSISTANT ── */
@@ -2890,7 +2895,7 @@ function switchTab(id, el) {
   if(id==='news' && !newsInit) initNews();
   if(id==='waste' && !_wasteInited) { _wasteInited=true; initWasteTab(); }
   if(id==='map' && !mapInit) initLeafletMap();
-  if(id==='emissions') { setTimeout(initNbdMap, 100); if(window._NBD_2025) renderNbd2025(); _wrInit(); _nlInit(); setNbdSection(_nbdSec); }
+  if(id==='emissions') { if(typeof _loadNbdFacts==='function') _loadNbdFacts(); setTimeout(initNbdMap, 100); if(window._NBD_2025) renderNbd2025(); _wrInit(); _nlInit(); setNbdSection(_nbdSec); }
   if(id==='zhasyl') _wrInit();
   if(id==='correlation') { setTimeout(()=>{ if(typeof initCorrelation==='function') initCorrelation(); }, 80); }
   if(id==='hearings') { setTimeout(()=>{ if(typeof _socInit==='function') _socInit(); }, 80); }
@@ -3834,7 +3839,8 @@ let _distKgsTried=false;
       window._NBD_2025 = j;
       if(typeof renderNbd2025 === 'function') renderNbd2025();
     }).catch(e=>console.warn('nbd_2025 load failed:', e.message));
-    if(typeof _loadNbdFacts === 'function') _loadNbdFacts();
+    // факты НБД СОС (0,5 МБ) нужны только на вкладке НБД — грузим после главных данных, чтобы не делить с ними канал
+    if(typeof _loadNbdFacts === 'function') setTimeout(()=>_loadNbdFacts(), 3500);
     // iKomek per-call датасет (для полноценной кросс-фильтрации kpiIkom)
     if(typeof _loadIkomek === 'function') _loadIkomek();
     fetch('./data/taza_compact.json').then(r=>r.json()).then(tc=>{
@@ -9000,8 +9006,10 @@ function applyTimeEngine(){
       if(regSelected){
         // Подсветка выбранных через multi-select gReg
         const isSel = ecoKey && regSelected.has(ecoKey);
-        if(isSel) return{fillColor:choroplethColor(d?.total,maxVal),weight:2.5,color:'#15803d',fillOpacity:0.92,opacity:1};
-        return{fillColor:'#cbd5e1',weight:0.8,color:'#ffffff',fillOpacity:0.35,opacity:1};
+        // выбранный регион: пока районы не загружены — заливка, затем её заменяет слой районов
+        if(isSel) return{fillColor:choroplethColor(d?.total,maxVal),weight:2.5,color:'#14532d',fillOpacity:(typeof _DGEO!=='undefined'&&_DGEO&&window._DIDX)?0:0.92,opacity:1};
+        // остальные: только тонкий контур, подложка остаётся чистой
+        return{fillColor:'#ffffff',weight:1,color:'#ffffff',fillOpacity:0.06,opacity:.9};
       }
       return{fillColor:choroplethColor(d?.total,maxVal),weight:1,color:'#ffffff',fillOpacity:0.82,opacity:1};
     });
@@ -9466,7 +9474,7 @@ function goNews(cat){
 function initMainMap(){
   if(mapMainInst||!document.getElementById('mapMain')) return;
   const _rc=ACTIVE_REGION&&REGION_CENTERS[ACTIVE_REGION];
-  mapMainInst=L.map('mapMain',{zoomControl:true,scrollWheelZoom:true,attributionControl:false}).setView(_rc?[_rc[0],_rc[1]]:_mapView([48.0,66.0],4)[0], _rc?_rc[2]:_mapView([48.0,66.0],4)[1]);
+  mapMainInst=L.map('mapMain',{zoomControl:true,scrollWheelZoom:true,attributionControl:false,zoomSnap:0.25,zoomDelta:0.5}).setView(_rc?[_rc[0],_rc[1]]:_mapView([48.0,66.0],4)[0], _rc?_rc[2]:_mapView([48.0,66.0],4)[1]);
   _baseTiles({opacity:ACTIVE_REGION?1.0:0.45}).addTo(mapMainInst);
   const maxVal=Math.max(...Object.values(REAL_ECO).map(d=>d.total),1);
   fetch(KAZ_GEO_URL)
@@ -9500,7 +9508,9 @@ function initMainMap(){
               if(ecoKey) updateSidebarRegion(ecoKey, displayName);
             },
             mouseout:e=>{
-              geoLayerMain.resetStyle(e.target);
+              // resetStyle вернул бы стиль на момент создания карты (устаревшая заливка) — берём текущий
+              const cs=geoLayerMain._curStyle;
+              if(cs) e.target.setStyle(cs(e.target.feature)); else geoLayerMain.resetStyle(e.target);
               resetSidebarRegion();
             },
             click:()=>{
@@ -9514,6 +9524,8 @@ function initMainMap(){
           layer.bindTooltip(_richRegionTooltip(ecoKey,displayName),{sticky:true,maxWidth:260,className:''});
         }
       }).addTo(mapMainInst);
+      { const _ss=geoLayerMain.setStyle.bind(geoLayerMain);      // запоминаем последнюю функцию стиля (см. mouseout)
+        geoLayerMain.setStyle=function(s){ if(typeof s==='function') geoLayerMain._curStyle=s; return _ss(s); }; }
       // Национальный: подгоняем под всю границу РК. Региональный: geojson всё равно
       // национальный (все регионы) → fitBounds дал бы вид на страну; оставляем
       // центр/зум области из конфига.
@@ -9668,7 +9680,7 @@ function _nbdResetFilters(keepEnv){
 // ── Районы на главной карте: при выборе региона (клик по карте или фильтр «Регион») поверх него рисуются
 //    границы районов с заливкой по числу обращений. Границы — public/districts.geojson (scripts/build_geo.py),
 //    счёт — applyTimeEngine (window._DCNT), поэтому учитываются все фильтры. ──
-let _DGEO=null, _DNAMES=null, _distLayer=null, _distLoading=false, _distKey='', _distBack=null;
+let _DGEO=null, _DNAMES=null, _distLayer=null, _distOutline=null, _distLoading=false, _distKey='', _distBack=null;
 function _distEnsure(){
   if((_DGEO && window._DIDX) || _distLoading) return;
   _distLoading = true;
@@ -9680,14 +9692,21 @@ function _distClear(){
   if(typeof _mSel==='undefined' || !_mSel.gReg) return;
   [..._mSel.gReg].forEach(v=>{ try{ _mToggle('gReg', v); }catch(_){} });
   try{ onGlobalFilter(); }catch(_){}
+  try{ _distRender(); }catch(_){}        // без фильтров страница рисуется по базовой ветке, движок не вызывается
 }
 function _distRender(){
   if(typeof mapMainInst==='undefined' || !mapMainInst || (typeof _CFG!=='undefined' && _CFG.scope==='region')) return;
   const sel = (typeof _mSel!=='undefined' && _mSel.gReg) ? [..._mSel.gReg] : [];
   if(!sel.length){
     if(_distLayer){ mapMainInst.removeLayer(_distLayer); _distLayer=null; }
+    if(_distOutline){ mapMainInst.removeLayer(_distOutline); _distOutline=null; }
     if(_distBack){ mapMainInst.removeControl(_distBack); _distBack=null; }
-    if(_distKey && geoLayerMain){ try{ mapMainInst.fitBounds(geoLayerMain.getBounds(),{padding:[8,8]}); }catch(_){} }
+    if(_distKey && geoLayerMain){
+      // выбор снят: возвращаем заливку регионов (без фильтров движок не вызывается и сам её не вернёт) и общий вид
+      try{ const mx=Math.max(...Object.values(REAL_ECO).map(d=>d.total||0),1);
+        geoLayerMain.setStyle(f=>{ const d=REAL_ECO[GEO_TO_ECO[f.properties.name_ru]]; return {fillColor:choroplethColor(d&&d.total,mx),weight:1,color:'#ffffff',fillOpacity:0.82,opacity:1}; }); }catch(_){}
+      try{ mapMainInst.stop(); _fitWhenSized(mapMainInst, geoLayerMain.getBounds(), {padding:[8,8], animate:false}); }catch(_){}
+    }   // карта может быть скрыта (другая вкладка) — fitBounds на нулевом размере ломает её
     _distKey=''; return;
   }
   if(!_DGEO || !window._DIDX){ _distEnsure(); return; }
@@ -9700,12 +9719,19 @@ function _distRender(){
   const max = Math.max(1, ...vals.values());
   if(_distLayer) mapMainInst.removeLayer(_distLayer);
   _distLayer = L.geoJSON({type:'FeatureCollection',features:feats},{
-    style:f=>({fillColor:choroplethColor(vals.get(f),max), weight:1.2, color:'#ffffff', fillOpacity:.9, opacity:1}),
+    style:f=>({fillColor:choroplethColor(vals.get(f),max), weight:1.4, color:'#ffffff', fillOpacity:.92, opacity:1, lineJoin:'round'}),
     onEachFeature:(f,l)=>{
       const v=vals.get(f);
       l.bindTooltip(`<b style="font-size:12px">${f.properties.name}</b><br><span style="font-size:10px;color:#6b7280">${f.properties.region}</span><br><span style="font-size:11px">${v?v.toLocaleString('ru-RU')+' обращений':'обращений с этим районом нет'}</span>`,{sticky:true,maxWidth:240});
-      l.on({mouseover:e=>{ e.target.setStyle({weight:2.5,color:'#16A34A'}); e.target.bringToFront(); }, mouseout:e=>{ if(_distLayer) _distLayer.resetStyle(e.target); }});
+      l.on({mouseover:e=>{ e.target.setStyle({weight:3,color:'#0f172a'}); e.target.bringToFront(); if(_distOutline) _distOutline.bringToFront(); },
+            mouseout:e=>{ if(_distLayer) _distLayer.resetStyle(e.target); if(_distOutline) _distOutline.bringToFront(); }});
     }}).addTo(mapMainInst);
+  // чёткая граница выбранного региона поверх районов: сплошной тёмный контур по самой границе региона
+  if(_distOutline){ mapMainInst.removeLayer(_distOutline); _distOutline=null; }
+  if(geoLayerMain){
+    const regFeats=[]; geoLayerMain.eachLayer(l=>{ const k=GEO_TO_ECO[l.feature?.properties?.name_ru]; if(k && sel.includes(k)) regFeats.push(l.feature); });
+    if(regFeats.length) _distOutline = L.geoJSON({type:'FeatureCollection',features:regFeats},{interactive:false, style:{fill:false, color:'#14532d', weight:3.2, opacity:1, lineJoin:'round'}}).addTo(mapMainInst);
+  }
   if(!_distBack){
     _distBack = L.control({position:'topright'});
     _distBack.onAdd = ()=>{ const b=L.DomUtil.create('button','dist-back'); b.type='button'; b.textContent='← Вся страна'; b.title='Снять выбор региона';
@@ -9713,7 +9739,12 @@ function _distRender(){
     _distBack.addTo(mapMainInst);
   }
   const key = sel.slice().sort().join('|');
-  if(key!==_distKey){ _distKey=key; try{ mapMainInst.fitBounds(_distLayer.getBounds(),{padding:[16,16]}); }catch(_){} }
+  if(key!==_distKey){ _distKey=key; try{ mapMainInst.stop(); _fitWhenSized(mapMainInst, _distLayer.getBounds(), {padding:[16,16], animate:false}); }catch(_){} }   // без анимации: незавершённая анимация отменяла следующий переход
+}
+
+if(typeof onGlobalFilter==='function'){
+  const _ogf = onGlobalFilter;
+  onGlobalFilter = function(){ const r=_ogf.apply(this, arguments); setTimeout(()=>{ try{ _distRender(); }catch(_){} }, 0); return r; };
 }
 
 // ── Раскрытие карточек главной: «В работе», «Просрочено», «Повторные», «Перенаправленные» ───────────────

@@ -133,18 +133,40 @@ def basemap():
     a = np.asarray(im)
     merc = lambda lat: math.log(math.tan(math.pi / 4 + math.radians(lat) / 2))
     yn, ys = merc(n0), merc(s0)
-    OW = 3200; OH = round(OW * (yn - ys) / math.radians(e0 - w0))
+    OW = 2200; OH = round(OW * (yn - ys) / math.radians(e0 - w0))
     lats = [math.degrees(2 * math.atan(math.exp(yn - (yn - ys) * (j + 0.5) / OH)) - math.pi / 2) for j in range(OH)]
     rows = np.clip(np.array([(n0 - la) / (n0 - s0) * H for la in lats]).astype(int), 0, H - 1)
     cols = np.clip((np.arange(OW) + 0.5) / OW * W, 0, W - 1).astype(int)
     out = Image.fromarray(a[rows][:, cols])
-    out = ImageEnhance.Color(out).enhance(0.35)                       # приглушить цвет
-    out = ImageEnhance.Contrast(out).enhance(0.9)
-    out = Image.blend(out, Image.new("RGB", out.size, (248, 249, 250)), 0.56)   # осветлить до фона интерфейса
-    out.save(f"{PUB}/basemap_kz.jpg", quality=80, optimize=True, progressive=True)
+    # Естественные цвета снимка, лишь слегка высветленные: рельеф, вода и снег читаются, «тумана» нет.
+    out = ImageEnhance.Color(out).enhance(0.9)
+    out = ImageEnhance.Brightness(out).enhance(1.25)
+    out = ImageEnhance.Contrast(out).enhance(1.08)
+    out = Image.blend(out, Image.new("RGB", out.size, (255, 255, 255)), 0.30)
+    out.save(f"{PUB}/basemap_kz.jpg", quality=70, optimize=True, progressive=True)
+    b = np.asarray(out); edge = np.concatenate([b[0], b[-1], b[:, 0], b[:, -1]]).mean(axis=0)
+    print("средний цвет края (фон карты): #%02x%02x%02x" % tuple(int(x) for x in edge))
     print(f"basemap_kz.jpg → {os.path.getsize(f'{PUB}/basemap_kz.jpg')//1024} KB · {OW}×{OH} · рамка {BOUNDS}")
 
 
+def regions_simplify():
+    """Границы 20 регионов: исходник 3,2 МБ (202 тыс. точек) → упрощённый файл для всех карт."""
+    src = f"{ROOT}/границы/border_regions_full.geojson"
+    g = json.load(open(src, encoding="utf-8"))
+    for f in g["features"]:
+        geo = f["geometry"]; polys = geo["coordinates"] if geo["type"] == "MultiPolygon" else [geo["coordinates"]]
+        out = []
+        for poly in polys:
+            rings = [[[x, y] for x, y in s] for s in (dp([(round(x, 4), round(y, 4)) for x, y, *_ in ring], TOL) for ring in poly) if len(s) >= 4]
+            if rings:
+                out.append(rings)
+        f["geometry"] = {"type": "MultiPolygon", "coordinates": out}
+    json.dump(g, open(f"{PUB}/border_regions.geojson", "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
+    pts = sum(len(r) for f in g["features"] for poly in f["geometry"]["coordinates"] for r in poly)
+    print(f"border_regions.geojson → {os.path.getsize(f'{PUB}/border_regions.geojson')//1024} KB · регионов {len(g['features'])} · точек {pts:,}")
+
+
 if __name__ == "__main__":
+    regions_simplify()
     districts()
     basemap()
