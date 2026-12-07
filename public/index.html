@@ -1995,11 +1995,28 @@ input[type=file]{display:none}
     <div class="kpi"><div class="kpi-lbl" data-i18n="taza.kpi.total">Всего заявок</div><div class="kpi-val" id="tzTotal">—</div><div class="kpi-d nu" id="tzPeriod">июн 2024 — апр 2026</div></div>
     <div class="kpi"><div class="kpi-lbl">Исполнено</div><div class="kpi-val" style="color:#16a34a" id="tzDonePct">—</div><div class="kpi-d dn">от всех заявок</div></div>
     <div class="kpi"><div class="kpi-lbl">Просрочено</div><div class="kpi-val" style="color:#dc2626" id="tzKpiOverdue">—</div><div class="kpi-d up" id="tzOverduePct">—</div></div>
+    <div class="kpi"><div class="kpi-lbl">В работе</div><div class="kpi-val" style="color:#0891B2" id="tzKpiWork">—</div><div class="kpi-d nu">ещё не закрыты</div></div>
     <div class="kpi"><div class="kpi-lbl" data-i18n="taza.kpi.cancelled">Отменено</div><div class="kpi-val" id="tzCancelled">—</div><div class="kpi-d nu">заявок</div></div>
     <div class="kpi"><div class="kpi-lbl" data-i18n="taza.kpi.median">Медиана закрытия</div><div class="kpi-val" id="tzMedianDays">—</div><div class="kpi-d dn">дней</div></div>
     <div class="kpi"><div class="kpi-lbl" data-i18n="taza.kpi.avg">Среднее закрытия</div><div class="kpi-val" id="tzAvgDays">—</div><div class="kpi-d nu">дней</div></div>
     <div class="kpi"><div class="kpi-lbl" data-i18n="taza.kpi.regs">Регионов охвачено</div><div class="kpi-val" id="tzRegCount">—</div><div class="kpi-d nu">из 20</div></div>
     <div class="kpi"><div class="kpi-lbl" data-i18n="taza.kpi.cats">Категорий услуг</div><div class="kpi-val" id="tzCatCount">—</div><div class="kpi-d nu">видов работ</div></div>
+  </div>
+  <!-- Раскрытие карточки Таза: что стоит за числом и переход к самим заявкам в таблице ниже.
+       Срезы считает applyTazaEngine (window._TKD), поэтому панель учитывает все фильтры вкладки. -->
+  <div class="card" id="tkdPanel" style="display:none;padding:14px;margin-bottom:14px;border-left:3px solid var(--green)">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px">
+      <div class="card-title" style="margin:0;font-size:13px"><span id="tkdTitle"></span> <span id="tkdSub" style="font-size:10px;color:var(--text3);font-weight:400"></span></div>
+      <div style="display:flex;gap:6px;flex-wrap:wrap">
+        <button class="nbd2025-tab active" style="border-radius:18px" id="tkdToTable" onclick="_tkdShowRows()">📋 Показать эти заявки в таблице</button>
+        <button class="fbar-reset" style="margin:0" onclick="_tkdOpen(null)">✕ Закрыть</button>
+      </div>
+    </div>
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(340px,1fr));gap:14px;margin-bottom:14px">
+      <div><div class="card-title">Количество заявок по регионам <span style="font-size:9px;color:var(--text3);font-weight:400">шт. · доля от итога карточки</span></div><div id="tkdRegList" class="region-list-scroll wr-list" style="max-height:300px"></div></div>
+      <div><div class="card-title">Категории услуг <span style="font-size:9px;color:var(--text3);font-weight:400">шт.</span></div><div id="tkdCatList" class="region-list-scroll wr-list nl-wide" style="max-height:300px"></div></div>
+    </div>
+    <div><div class="card-title">По месяцам подачи <span style="font-size:9px;color:var(--text3);font-weight:400">шт.</span></div><div class="rc-host" style="height:220px"><canvas id="tkdMonthChart"></canvas></div></div>
   </div>
 
   <!-- КАРТА ТАЗА (4 режима, реальные границы регионов) -->
@@ -4802,6 +4819,10 @@ function applyTazaEngine(){
   const speed={same_day:0,d1_3:0,d4_7:0,over_7:0};
   let total=0,done=0,cancelled=0,in_work=0,overdue=0;
   const doneDays=[];
+  // раскрытие карточек: те же строки, что в KPI, по регионам, категориям и месяцам
+  const _tkMk=()=>({n:0,reg:new Int32Array(_TAZA.regions.length),cat:new Int32Array(_TAZA.cats.length),ym:new Map()});
+  const tkS={total:_tkMk(),done:_tkMk(),overdue:_tkMk(),work:_tkMk(),cancelled:_tkMk()};
+  const _tkAdd=(s,ri,ci,k)=>{s.n++; if(ri>=0)s.reg[ri]++; if(ci>=0)s.cat[ci]++; s.ym.set(k,(s.ym.get(k)||0)+1);};
 
   for(let i=0;i<n;i++){
     const o=i*w, ymd=D[o];
@@ -4822,6 +4843,10 @@ function applyTazaEngine(){
     total++;
     if(si===0) done++; else if(si===1) cancelled++; else if(si===2||si===3||si===4) in_work++;
     if(od) overdue++;
+    { const k=((ymd/100)|0);
+      _tkAdd(tkS.total,ri,ci,k);
+      if(si===0) _tkAdd(tkS.done,ri,ci,k); else if(si===1) _tkAdd(tkS.cancelled,ri,ci,k); else if(si===2||si===3||si===4) _tkAdd(tkS.work,ri,ci,k);
+      if(od) _tkAdd(tkS.overdue,ri,ci,k); }
     const rNm=_TAZA.regions[ri]; if(rNm){
       let a=regAgg[rNm]; if(!a){a={total:0,done:0,overdue:0,cancelled:0,working:0,cats:{},ratSum:0,ratN:0};regAgg[rNm]=a;}
       a.total++;
@@ -4849,6 +4874,7 @@ function applyTazaEngine(){
     dr.t++; if(si===0)dr.d++; if(od)dr.o++; if(si===1)dr.c++;
   }
 
+  window._TKD={s:tkS}; if(typeof _tkdRender==='function'){ try{ _tkdRender(); }catch(_){} }
   const categories=Object.entries(catAgg).map(([id,v])=>{
     const meta=_TAZA.cats.find(c=>c.id===id)||{name_ru:'?'};
     const avg=v.days.length?+(v.days.reduce((s,d)=>s+d,0)/v.days.length).toFixed(1):null;
@@ -9898,6 +9924,60 @@ function _nlRender(){
   }
 }
 _nlInit();   // при старте — чтобы чат-бот знал эти данные, даже если вкладка НБД СОС не открывалась
+
+// ── Раскрытие карточек вкладки «Таза Казахстан»: Всего, Исполнено, Просрочено, В работе, Отменено ──
+// Срезы — из applyTazaEngine (window._TKD). Кнопка «Показать эти заявки» ставит фильтр вкладки и ведёт к таблице.
+const _TKD_DEF={
+  total:    {id:'tzTotal',      name:'Всего заявок', col:'#16a34a', hint:'все заявки по выбранным фильтрам', flt:null},
+  done:     {id:'tzDonePct',    name:'Исполнено',    col:'#16a34a', hint:'заявки со статусом «Выполнено»', flt:{tzStatus:'DONE'}},
+  overdue:  {id:'tzKpiOverdue', name:'Просрочено',   col:'#dc2626', hint:'заявки с нарушением срока', flt:{tzOverdue:'true'}},
+  work:     {id:'tzKpiWork',    name:'В работе',     col:'#0891B2', hint:'статусы «В работе», «Создано», «Возвращено оператору»', flt:{tzStatus:'WORKING'}},
+  cancelled:{id:'tzCancelled',  name:'Отменено',     col:'#6b7280', hint:'отменённые заявки', flt:{tzStatus:'CANCELLED'}},
+};
+let _tkdKey=null, _tkdChart=null;
+function _tkdOpen(key){
+  _tkdKey = (key && _tkdKey!==key) ? key : null;
+  _tkdRender();
+  if(_tkdKey){ const p=document.getElementById('tkdPanel'); if(p) p.scrollIntoView({behavior:'smooth',block:'nearest'}); }
+}
+function _tkdShowRows(){
+  const d=_TKD_DEF[_tkdKey]; if(!d) return;
+  if(d.flt){ for(const [id,v] of Object.entries(d.flt)){ const el=document.getElementById(id); if(el) el.value=v; } try{ onTazaFilter(); }catch(_){} }
+  const tb=document.getElementById('tazaTableBody'); const card=tb && (tb.closest('.card')||tb);
+  if(card) setTimeout(()=>card.scrollIntoView({behavior:'smooth',block:'start'}), 150);
+}
+function _tkdRender(){
+  const S=window._TKD && window._TKD.s;
+  const w=document.getElementById('tzKpiWork'); if(w && S) w.textContent=S.work.n.toLocaleString('ru-RU');
+  for(const [k,d] of Object.entries(_TKD_DEF)){ const card=document.getElementById(d.id)?.closest('.kpi'); if(card) card.classList.toggle('kd-on', k===_tkdKey); }
+  const panel=document.getElementById('tkdPanel'); if(!panel) return;
+  if(!_tkdKey || !S || typeof _TAZA==='undefined' || !_TAZA){ panel.style.display='none'; return; }
+  const d=_TKD_DEF[_tkdKey], s=S[_tkdKey];
+  panel.style.display=''; panel.style.borderLeftColor=d.col;
+  document.getElementById('tkdTitle').textContent=`${d.name}: ${s.n.toLocaleString('ru-RU')}`;
+  document.getElementById('tkdSub').textContent=`· ${d.hint} · с учётом выбранных фильтров`;
+  const btn=document.getElementById('tkdToTable');
+  if(btn){ btn.title = _tkdKey==='work' ? 'В таблице откроются заявки со статусом «В работе»; «Создано» и «Возвращено оператору» выбираются в фильтре «Статус»' : 'Поставить фильтр и перейти к таблице заявок'; }
+  const top=(arr,name,lim)=>{ const o=[]; for(let i=0;i<arr.length;i++) if(arr[i]>0) o.push([name(i),arr[i]]); o.sort((a,b)=>b[1]-a[1]); return lim?o.slice(0,lim):o; };
+  _kdBars('tkdRegList', top(s.reg,i=>String(_TAZA.regions[i]||'—').replace(' область','')).map(([n,v])=>[n,v,(s.n?(v/s.n*100).toFixed(1).replace('.',','):'0')+' %']), d.col);
+  _kdBars('tkdCatList', top(s.cat,i=>(_TAZA.cats[i]&&_TAZA.cats[i].name_ru)||'—',12), d.col);
+  const cv=document.getElementById('tkdMonthChart');
+  if(cv && typeof Chart!=='undefined'){
+    const ym=[...s.ym.entries()].sort((a,b)=>a[0]-b[0]).slice(-24);
+    if(_tkdChart) _tkdChart.destroy();
+    _tkdChart=new Chart(cv,{type:'bar',data:{labels:ym.map(([k])=>String(k%100).padStart(2,'0')+'.'+String((k/100)|0).slice(2)),datasets:[{label:d.name,data:ym.map(x=>x[1]),backgroundColor:d.col,borderRadius:3}]},
+      options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false},datalabels:{display:false},tooltip:{callbacks:{label:c=>`${c.parsed.y.toLocaleString('ru-RU')} заявок`}}},
+        scales:{y:{ticks:{font:{size:10}},beginAtZero:true},x:{ticks:{font:{size:9},maxRotation:0,autoSkip:true},grid:{display:false}}}}});
+  }
+}
+(function(){
+  for(const [k,d] of Object.entries(_TKD_DEF)){
+    const card=document.getElementById(d.id)?.closest('.kpi'); if(!card) continue;
+    card.classList.add('kd-click'); card.setAttribute('title','Нажмите, чтобы раскрыть: регионы, категории, месяцы и переход к заявкам');
+    card.addEventListener('click',()=>_tkdOpen(k));
+    const more=document.createElement('div'); more.className='kd-more'; more.textContent='подробнее ▾'; card.appendChild(more);
+  }
+})();
 
 // ── Отходы: НБД СОС (образование и переработка) + Жасыл Даму (вывоз по маршрутным листам) ──────────────
 // Источник: data/waste_regions.json (scripts/process_waste.py). Загружается при первом открытии вкладки НБД СОС.
