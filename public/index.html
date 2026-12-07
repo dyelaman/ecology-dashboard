@@ -683,7 +683,8 @@ input[type=file]{display:none}
 @media(max-width:900px){.map-layout{grid-template-columns:1fr;height:auto}.map-right{max-height:500px}}
 /* Карты: своя подложка, без подписей сторонних сервисов */
 .leaflet-container{background:#e8eae4}
-.leaflet-control-attribution{display:none!important}
+.leaflet-container .leaflet-control-attribution{font-size:9px;line-height:1.3;padding:1px 6px;background:rgba(255,255,255,.78);color:#4b5563;border-radius:6px 0 0 0}
+.leaflet-container .leaflet-control-attribution a{color:#4b5563}
 /* у снимка только узкая мягкая кромка, без рамки; рамку фокуса браузера у регионов и районов убираем */
 .kz-basemap{-webkit-mask-image:linear-gradient(to right,transparent,#000 3%,#000 97%,transparent),linear-gradient(to bottom,transparent,#000 4%,#000 96%,transparent);-webkit-mask-composite:source-in;mask-image:linear-gradient(to right,transparent,#000 3%,#000 97%,transparent),linear-gradient(to bottom,transparent,#000 4%,#000 96%,transparent);mask-composite:intersect}
 .leaflet-container path.leaflet-interactive:focus,.leaflet-container .leaflet-interactive:focus{outline:none}
@@ -3663,8 +3664,37 @@ function _mapView(defCenter, defZoom){
 // не используются, поэтому на картах нет подписей поставщиков. Рамка снимка — вся страна с запасом.
 const BASEMAP_URL = './basemap_kz.jpg';
 const BASEMAP_BOUNDS = [[40.3, 46.2], [55.75, 87.69]];
+// Гибридная подложка (решение владельца 07.12.2026): на общем виде страны и регионов — свой снимок без подписей;
+// при приближении к городу (масштаб DETAIL_ZOOM и крупнее) подгружается детальная карта улиц OpenStreetMap.
+// Её лицензия требует подписи источника — мелкая текстовая подпись показывается только на этом масштабе,
+// без префикса библиотеки (флага) и логотипов.
+const DETAIL_ZOOM = 9;
+const DETAIL_URL = 'https://tile.openstreetmap.org/{z}/{x}/{y}.png';
+const DETAIL_ATTR = '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>';
 function _baseTiles(opts){
-  return L.imageOverlay(BASEMAP_URL, BASEMAP_BOUNDS, {opacity: 1, interactive: false, className: 'kz-basemap'});
+  const img = L.imageOverlay(BASEMAP_URL, BASEMAP_BOUNDS, {opacity: 1, interactive: false, className: 'kz-basemap'});
+  const g = L.layerGroup([img]);
+  const _add = g.onAdd;
+  g.onAdd = function(map){
+    _add.call(this, map);
+    if(!map._kzAttr){
+      map._kzAttr = L.control.attribution({prefix: false, position: 'bottomright'}).addTo(map);
+      // Слой улиц добавляется и снимается по масштабу, а не через minZoom: слой с minZoom, лежащий на карте,
+      // поднимает минимальный масштаб всей карты, и общий вид страны становится недоступен.
+      const streets = L.tileLayer(DETAIL_URL, {maxZoom: 19, attribution: DETAIL_ATTR, className: 'kz-streets'});
+      const sync = () => {
+        const z = map.getZoom(), detail = typeof z === 'number' && z >= DETAIL_ZOOM;
+        if(detail && !map.hasLayer(streets)) streets.addTo(map);
+        if(!detail && map.hasLayer(streets)) map.removeLayer(streets);
+        const c = map._kzAttr.getContainer(); if(c) c.style.display = detail ? '' : 'none';
+        // на крупном масштабе заливка регионов и районов полупрозрачна — под ней читаются улицы
+        const pane = map.getPane('overlayPane'); if(pane) pane.style.opacity = detail ? '0.42' : '';
+      };
+      map.on('zoomend', sync); map.whenReady(sync);
+    }
+    return this;
+  };
+  return g;
 }
 
 // fitBounds по закэшированному размеру карты: если контейнер на момент создания
